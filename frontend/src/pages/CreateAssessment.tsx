@@ -21,7 +21,7 @@ const assessmentSchema = z.object({
     .max(100)
     .regex(/^[a-zA-Z0-9\s!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]+$/, 'Title contains invalid characters'),
   instructions: z.string().max(2000).optional(),
-  duration_minutes: z.number().min(5).max(180),
+  duration_minutes: z.number().min(1).max(180),
 });
 
 interface Domain {
@@ -299,19 +299,19 @@ export default function CreateAssessment() {
                       variant="ghost" 
                       size="icon" 
                       className="h-8 w-8 rounded-lg hover:bg-primary/10"
-                      onClick={() => setDuration(prev => Math.max(15, prev - 5))}
-                      disabled={duration <= 15}
+                      onClick={() => setDuration(prev => Math.max(1, prev > 5 ? prev - 5 : prev - 1))}
+                      disabled={duration <= 1}
                     >
                       <Minus className="h-3.5 w-3.5" />
                     </Button>
                     <Input 
                       type="number"
                       className="w-14 h-8 text-center font-black border-none bg-transparent focus-visible:ring-0 p-0"
-                      min={15}
+                      min={1}
                       max={180}
                       value={duration}
                       onChange={(e) => {
-                        const val = Math.min(180, Math.max(15, parseInt(e.target.value) || 0));
+                        const val = Math.min(180, Math.max(1, parseInt(e.target.value) || 0));
                         setDuration(val);
                       }}
                     />
@@ -320,7 +320,7 @@ export default function CreateAssessment() {
                       variant="ghost" 
                       size="icon" 
                       className="h-8 w-8 rounded-lg hover:bg-primary/10"
-                      onClick={() => setDuration(prev => Math.min(180, prev + 5))}
+                      onClick={() => setDuration(prev => Math.min(180, prev < 5 ? prev + 1 : prev + 5))}
                       disabled={duration >= 180}
                     >
                       <Plus className="h-3.5 w-3.5" />

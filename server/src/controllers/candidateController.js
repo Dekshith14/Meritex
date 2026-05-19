@@ -2,9 +2,11 @@ import * as Candidate from '../models/Candidate.js';
 import * as Assessment from '../models/Assessment.js';
 import { isValidEmail } from '../utils/validators.js';
 import { query } from '../config/database.js';
+import { processAllExpiredTests } from './testController.js';
 
 export const getCandidates = async (req, res, next) => {
     try {
+        await processAllExpiredTests();
         const { userId, tenantId, roles, managerId } = req.auth;
 
         // 1. Get assessments visible to this user
@@ -186,6 +188,7 @@ export const registerCandidate = async (req, res, next) => {
 
 export const getCandidatesByAssessment = async (req, res, next) => {
     try {
+        await processAllExpiredTests();
         const { assessmentId } = req.params;
         const { tenantId, roles } = req.auth;
         const isSuperAdmin = roles.includes('SUPER_ADMIN');

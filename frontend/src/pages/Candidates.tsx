@@ -275,13 +275,13 @@ export default function Candidates() {
     switch (candidate.status) {
       case 'completed':
         if (candidate.result?.submissionMode === 'auto') {
-          return <Badge variant="secondary" className="bg-amber-500/10 text-amber-600 border-amber-200">Auto-Completed</Badge>;
+          return <Badge className="bg-amber-500 hover:bg-amber-600 text-white border-transparent text-[10px] font-bold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center shadow-sm">Auto-Submitted</Badge>;
         }
-        return <Badge variant="secondary" className="bg-success/10 text-success">Completed</Badge>;
+        return <Badge className="bg-emerald-500 hover:bg-emerald-600 text-white border-transparent text-[10px] font-bold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center shadow-sm">Completed</Badge>;
       case 'in_progress':
-        return <Badge variant="secondary" className="bg-warning/10 text-warning">In Progress</Badge>;
+        return <Badge className="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-300 text-[10px] font-bold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center shadow-sm">In Progress</Badge>;
       default:
-        return <Badge variant="secondary">Pending</Badge>;
+        return <Badge className="bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-300 text-[10px] font-bold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center shadow-sm">Not Started</Badge>;
     }
   };
 

@@ -521,19 +521,19 @@ export default function Assessments() {
                                 variant="ghost" 
                                 size="icon" 
                                 className="h-8 w-8 rounded-lg hover:bg-primary/10"
-                                onClick={() => setQuickEditData(prev => prev ? { ...prev, duration: Math.max(15, prev.duration - 5) } : null)}
-                                disabled={(quickEditData?.duration || 0) <= 15}
+                                onClick={() => setQuickEditData(prev => prev ? { ...prev, duration: Math.max(1, prev.duration > 5 ? prev.duration - 5 : prev.duration - 1) } : null)}
+                                disabled={(quickEditData?.duration || 0) <= 1}
                               >
                                 <Minus className="h-3.5 w-3.5" />
                               </Button>
                               <Input 
                                 type="number"
                                 className="w-14 h-8 text-center font-black border-none bg-transparent focus-visible:ring-0 p-0"
-                                min={15}
+                                min={1}
                                 max={180}
                                 value={quickEditData?.duration || 60}
                                 onChange={(e) => {
-                                  const val = Math.min(180, Math.max(15, parseInt(e.target.value) || 0));
+                                  const val = Math.min(180, Math.max(1, parseInt(e.target.value) || 0));
                                   setQuickEditData(prev => prev ? { ...prev, duration: val } : null);
                                 }}
                               />
@@ -542,14 +542,14 @@ export default function Assessments() {
                                 variant="ghost" 
                                 size="icon" 
                                 className="h-8 w-8 rounded-lg hover:bg-primary/10"
-                                onClick={() => setQuickEditData(prev => prev ? { ...prev, duration: Math.min(180, prev.duration + 5) } : null)}
+                                onClick={() => setQuickEditData(prev => prev ? { ...prev, duration: Math.min(180, prev.duration < 5 ? prev.duration + 1 : prev.duration + 5) } : null)}
                                 disabled={(quickEditData?.duration || 0) >= 180}
                               >
                                 <Plus className="h-3.5 w-3.5" />
                               </Button>
                             </div>
                             <span className="text-[10px] uppercase font-bold text-muted-foreground/60 italic">
-                              15 - 180 min
+                              1 - 180 min
                             </span>
                           </div>
                        </div>

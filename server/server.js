@@ -31,7 +31,14 @@ async function startServer() {
         // Optimization for high concurrency / load testing
         server.keepAliveTimeout = 65000; // 65 seconds
         server.headersTimeout = 66000;   // Slightly more than keepAliveTimeout
- 
+
+        // 4. Start background sweeper for expired test attempts
+        setInterval(() => {
+            import('./src/controllers/testController.js').then(({ processAllExpiredTests }) => {
+                processAllExpiredTests().catch(err => console.error('Background sweeper error:', err.message));
+            });
+        }, 60 * 1000); // Every 1 minute
+
         // Graceful shutdown handler
         const shutdown = (signal) => {
             console.log(`\n${signal} received: closing HTTP server`);

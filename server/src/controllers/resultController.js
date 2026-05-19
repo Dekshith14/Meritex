@@ -1,8 +1,10 @@
 import * as Result from '../models/Result.js';
 import * as Assessment from '../models/Assessment.js';
+import { processAllExpiredTests } from './testController.js';
 
 export const getResults = async (req, res, next) => {
     try {
+        await processAllExpiredTests();
         const { userId, tenantId, roles, managerId } = req.auth;
 
         // 1. Get assessments visible to this user
@@ -69,6 +71,7 @@ export const getResultByCandidate = async (req, res, next) => {
 
 export const getResultsByAssessment = async (req, res, next) => {
     try {
+        await processAllExpiredTests();
         const { assessmentId } = req.params;
         const { tenantId, roles } = req.auth;
         const isSuperAdmin = roles.includes('SUPER_ADMIN');

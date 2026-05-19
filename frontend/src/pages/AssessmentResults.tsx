@@ -469,29 +469,21 @@ export default function AssessmentResults() {
                                                assessmentDuration && 
                                                (new Date().getTime() - new Date(candidate.startedAt).getTime()) > (assessmentDuration * 60 * 1000);
 
-                              if (candidate.status === 'completed' && candidate.submissionMode === 'auto') {
-                                return <Badge className="bg-amber-500 hover:bg-amber-600 text-white capitalize text-[10px] font-bold py-0 h-5 px-2">Auto-Completed</Badge>;
+                              if ((candidate.status === 'completed' && candidate.submissionMode === 'auto') || isTimedOut) {
+                                return <Badge className="bg-amber-500 hover:bg-amber-600 text-white border-transparent capitalize text-[10px] font-bold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center shadow-sm">Auto-Submitted</Badge>;
                               }
-                              
-                              if (isTimedOut) {
-                                return <Badge variant="destructive" className="bg-orange-500 hover:bg-orange-600 text-white capitalize text-[10px] font-bold py-0 h-5 px-2">Timed Out</Badge>;
+
+                              if (candidate.status === 'completed') {
+                                return <Badge className="bg-emerald-500 hover:bg-emerald-600 text-white border-transparent capitalize text-[10px] font-bold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center shadow-sm">Completed</Badge>;
+                              }
+
+                              if (candidate.status === 'in_progress') {
+                                return <Badge className="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-300 capitalize text-[10px] font-bold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center shadow-sm">In Progress</Badge>;
                               }
 
                               return (
-                                <Badge
-                                  variant={
-                                    candidate.status === 'completed'
-                                      ? 'default'
-                                      : candidate.status === 'in_progress'
-                                        ? 'secondary'
-                                        : 'outline'
-                                  }
-                                  className={cn(
-                                    "capitalize text-[10px] font-bold py-0 h-5 px-2",
-                                    candidate.status === 'pending' ? "bg-indigo-50 text-indigo-700 border-indigo-200/50" : ""
-                                  )}
-                                >
-                                  {candidate.status === 'pending' ? 'Not Started' : candidate.status.replace('_', ' ')}
+                                <Badge className="bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-300 capitalize text-[10px] font-bold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center shadow-sm">
+                                  Not Started
                                 </Badge>
                               );
                             })()}

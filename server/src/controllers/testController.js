@@ -38,10 +38,15 @@ import { query } from '../config/database.js';
  */
 async function evaluateAndSaveResult(candidateId, assessmentId, attemptId, submissionMode = 'manual') {
     // 1. Atomically mark attempt as completed to lock it from other processes
-    const finalAttempt = await TestAttempt.forceCompleteAttempt(attemptId, submissionMode);
-    if (!finalAttempt) {
-        // If already processed, return the existing result record
-        return await Result.findResultByCandidateId(candidateId);
+    if (attemptId) {
+        const finalAttempt = await TestAttempt.forceCompleteAttempt(attemptId, submissionMode);
+        if (!finalAttempt) {
+            // If already processed, return the existing result record
+            return await Result.findResultByCandidateId(candidateId);
+        }
+    } else {
+        const existingResult = await Result.findResultByCandidateId(candidateId);
+        if (existingResult) return existingResult;
     }
 
     // 2. Fetch all data needed for evaluation
@@ -632,14 +637,28 @@ function reverseMapAnswer(originalIndex, questionId, optionOrderMap) {
  */
 export const processAllExpiredTests = async (req, res, next) => {
     try {
-        const expiredAttempts = await TestAttempt.findExpiredAttempts();
+        const expiredQuery = await query(`
+            SELECT c.id as candidate_id, c.assessment_id, ta.id as attempt_id
+            FROM candidates c
+            JOIN assessments a ON c.assessment_id = a.id
+            LEFT JOIN test_attempts ta ON ta.candidate_id = c.id AND ta.assessment_id = c.assessment_id
+            WHERE c.status IN ('pending', 'in_progress')
+              AND (
+                  (ta.id IS NOT NULL AND ta.attempt_status IN ('in_progress', 'pending') AND ta.expires_at IS NOT NULL AND ta.expires_at < NOW())
+                  OR (c.status = 'in_progress' AND c.started_at IS NOT NULL AND NOW() > (c.started_at + (a.duration_minutes || ' minutes')::INTERVAL))
+                  OR (a.expires_at IS NOT NULL AND a.expires_at < NOW())
+                  OR (a.available_until IS NOT NULL AND a.available_until < NOW())
+              )
+        `);
+
+        const expiredCandidates = expiredQuery.rows;
         const results = [];
 
-        for (const attempt of expiredAttempts) {
+        for (const row of expiredCandidates) {
             const result = await evaluateAndSaveResult(
-                attempt.candidate_id,
-                attempt.assessment_id,
-                attempt.id,
+                row.candidate_id,
+                row.assessment_id,
+                row.attempt_id,
                 'auto'
             );
             if (result) results.push(result);
@@ -654,7 +673,8 @@ export const processAllExpiredTests = async (req, res, next) => {
         }
         return results.length;
     } catch (error) {
-        if (next) next(error);
+        if (next && typeof next === 'function') next(error);
         else console.error('Auto-submit process error:', error);
     }
 };
+
