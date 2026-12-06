@@ -6,6 +6,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { CheckCircle2 } from 'lucide-react';
+import { QuestionRenderer } from '@/components/questions/QuestionRenderer';
 
 interface Question {
   id: string;
@@ -26,16 +27,14 @@ interface QuestionDetailDialogProps {
 export default function QuestionDetailDialog({ question, open, onOpenChange }: QuestionDetailDialogProps) {
   if (!question) return null;
 
-  const optionLetters = ['A', 'B', 'C', 'D'];
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-lg">Question Details</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-5">
+        <div className="space-y-4 pt-1">
           {/* Domain & Difficulty */}
           <div className="flex items-center gap-2">
             <Badge variant="secondary">
@@ -46,35 +45,17 @@ export default function QuestionDetailDialog({ question, open, onOpenChange }: Q
             </Badge>
           </div>
 
-          {/* Question Text */}
-          <div className="space-y-1">
-            <p className="text-sm font-medium text-muted-foreground">Question</p>
-            <p className="text-sm leading-relaxed">{question.question_text}</p>
-          </div>
+          {/* Render visual content (dMAT Latin Squares, Figure Sequences, or text) */}
+          <QuestionRenderer
+            questionText={question.question_text}
+            options={question.options}
+            selectedOption={question.correct_answer}
+            interactive={false}
+          />
 
-          {/* Options */}
-          <div className="space-y-2">
-            <p className="text-sm font-medium text-muted-foreground">Options</p>
-            {question.options.map((option, idx) => {
-              const isCorrect = idx === question.correct_answer;
-              return (
-                <div
-                  key={idx}
-                  className={`flex items-start gap-3 rounded-lg border p-3 text-sm ${isCorrect
-                    ? 'border-green-500/50 bg-green-500/5'
-                    : 'border-border'
-                    }`}
-                >
-                  <span className={`font-semibold shrink-0 ${isCorrect ? 'text-green-600' : 'text-muted-foreground'}`}>
-                    {optionLetters[idx]}.
-                  </span>
-                  <span className="flex-1">{option}</span>
-                  {isCorrect && (
-                    <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
-                  )}
-                </div>
-              );
-            })}
+          <div className="p-3 bg-muted/40 rounded-lg border text-xs text-muted-foreground flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+            <span>Option {String.fromCharCode(65 + question.correct_answer)} is marked as the correct answer.</span>
           </div>
         </div>
       </DialogContent>

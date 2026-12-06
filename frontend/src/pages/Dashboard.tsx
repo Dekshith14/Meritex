@@ -5,9 +5,7 @@ import DashboardLayout from '@/components/layout/DashboardLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { MagicCard } from '@/components/ui/MagicCard';
 import { Button } from '@/components/ui/button';
-
 import { dashboardAPI } from '@/lib/api';
-
 import {
   FileQuestion,
   ClipboardList,
@@ -66,7 +64,7 @@ export default function Dashboard() {
 
   if (authLoading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
@@ -78,49 +76,45 @@ export default function Dashboard() {
       value: stats.totalQuestions,
       icon: FileQuestion,
       description: 'In your question bank',
-      color: 'text-blue-600',
-      bgColor: 'bg-blue-100 dark:bg-blue-900/30',
+      highlight: false,
     },
     {
       title: 'Assessments',
       value: stats.totalAssessments,
       icon: ClipboardList,
       description: 'Active assessments',
-      color: 'text-primary',
-      bgColor: 'bg-accent',
+      highlight: false,
     },
     {
       title: 'Candidates',
       value: stats.totalCandidates,
       icon: Users,
       description: 'Total test takers',
-      color: 'text-green-600',
-      bgColor: 'bg-green-100 dark:bg-green-900/30',
+      highlight: false,
     },
     {
       title: 'Pass Rate',
       value: `${stats.passRate}%`,
       icon: TrendingUp,
       description: 'Overall success rate',
-      color: 'text-amber-600',
-      bgColor: 'bg-amber-100 dark:bg-amber-900/30',
+      highlight: true,
     },
   ];
 
   return (
     <DashboardLayout>
-      <div className="p-6 lg:p-8 space-y-8">
+      <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-8">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-border">
           <div>
-            <h1 className="text-2xl lg:text-3xl font-bold">
-              Welcome back, {user?.fullName || 'Recruiter'}!
+            <h1 className="heading-page">
+              Welcome back, {user?.fullName || 'Recruiter'}
             </h1>
-            <p className="text-muted-foreground mt-1">
-              Here's an overview of your assessment platform
+            <p className="text-sm text-muted-foreground mt-1">
+              Overview of your Meritex assessment workspace and candidate pipeline.
             </p>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <Button variant="outline" onClick={() => navigate('/dashboard/questions')}>
               <Upload className="mr-2 h-4 w-4" />
               Upload Questions
@@ -140,21 +134,21 @@ export default function Dashboard() {
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   {stat.title}
                 </CardTitle>
-                <div className={`p-2 rounded-lg ${stat.bgColor}`}>
-                  <stat.icon className={`h-4 w-4 ${stat.color}`} />
+                <div
+                  className={
+                    stat.highlight
+                      ? 'p-2 rounded-lg bg-brand-primary text-brand-dark'
+                      : 'p-2 rounded-lg bg-surface-secondary text-foreground dark:text-brand-primary border border-border'
+                  }
+                >
+                  <stat.icon className="h-4 w-4" />
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">
-                  {loading ? (
-                    <Loader2 className="h-6 w-6 animate-spin" />
-                  ) : (
-                    stat.value
-                  )}
+                <div className="text-3xl font-bold tabular-nums tracking-tight text-foreground">
+                  {loading ? <Loader2 className="h-6 w-6 animate-spin text-primary" /> : stat.value}
                 </div>
-                <p className="text-xs text-muted-foreground mt-1 text-nowrap">
-                  {stat.description}
-                </p>
+                <p className="text-xs text-muted-foreground mt-1.5">{stat.description}</p>
               </CardContent>
             </MagicCard>
           ))}
@@ -164,18 +158,20 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <MagicCard className="flex-col">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Upload className="h-5 w-5 text-primary" />
+              <CardTitle className="flex items-center gap-2.5 text-lg">
+                <span className="p-1.5 rounded-md bg-surface-secondary border border-border text-foreground dark:text-brand-primary">
+                  <Upload className="h-4 w-4" />
+                </span>
                 Import Questions
               </CardTitle>
               <CardDescription>
-                Upload a CSV file with your aptitude questions
+                Upload a CSV file with your structured aptitude or domain questions
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground mb-4">
-                Quickly populate your question bank by importing questions from a CSV file.
-                Supports all four domains: Behavioral, Arithmetic, Logical Reasoning, and Quantitative Aptitude.
+              <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
+                Quickly populate your question bank by importing questions from a CSV file across
+                Behavioral, Arithmetic, Logical Reasoning, Quantitative Aptitude, and custom domains.
               </p>
               <Button variant="outline" onClick={() => navigate('/dashboard/questions')}>
                 Go to Question Bank
@@ -186,18 +182,20 @@ export default function Dashboard() {
 
           <MagicCard className="flex-col">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <ClipboardList className="h-5 w-5 text-primary" />
+              <CardTitle className="flex items-center gap-2.5 text-lg">
+                <span className="p-1.5 rounded-md bg-brand-primary text-brand-dark">
+                  <ClipboardList className="h-4 w-4" />
+                </span>
                 Create Assessment
               </CardTitle>
               <CardDescription>
-                Build a new aptitude test for your candidates
+                Build a new skills evaluation for your candidates
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground mb-4">
+              <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
                 Configure question distribution, set time limits, define passing thresholds,
-                and generate a shareable link for candidates.
+                and generate a secure shareable link for candidates.
               </p>
               <Button onClick={() => navigate('/dashboard/assessments/new')}>
                 Create New Assessment
@@ -209,29 +207,31 @@ export default function Dashboard() {
 
         {/* Admin Quick Actions */}
         {(user.permissions?.includes('manage_roles') || user.roles?.includes('SUPER_ADMIN')) && (
-          <MagicCard className="flex-col animate-in fade-in slide-in-from-bottom-4 duration-700 bg-primary/5 border-primary/20 shadow-xl shadow-primary/5">
+          <MagicCard className="flex-col overflow-hidden">
+            <div className="h-1 w-full bg-brand-primary" />
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <ShieldCheck className="h-5 w-5 text-primary" />
+              <CardTitle className="flex items-center gap-2.5 text-lg">
+                <span className="p-1.5 rounded-md bg-brand-primary text-brand-dark">
+                  <ShieldCheck className="h-4 w-4" />
+                </span>
                 Organization Administration
               </CardTitle>
               <CardDescription>
-                Manage users, roles, and enterprise-grade settings
+                Manage users, team hierarchy, and role-based permissions
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground mb-6 max-w-2xl">
-                As an administrator, you have the authority to manage the team hierarchy.
-                Access the specialized Admin Panel to onboard new users, define granular permission sets,
-                and assign recruiters to specific managers.
+              <p className="text-sm text-muted-foreground mb-5 max-w-2xl leading-relaxed">
+                As an administrator, you can onboard new managers and recruiters, define granular
+                permission sets, and assign recruiters to specific team leads.
               </p>
-              <div className="flex flex-wrap gap-4">
-                <Button onClick={() => navigate('/dashboard/admin')} className="btn-gradient px-8 h-11 rounded-xl shadow-lg shadow-primary/20">
+              <div className="flex flex-wrap items-center gap-4">
+                <Button onClick={() => navigate('/dashboard/admin')}>
                   Go to Admin Panel
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
-                <div className="flex gap-2 items-center text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 border-l pl-4 border-border ml-2">
-                  <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                <div className="inline-flex gap-2 items-center text-xs font-medium text-muted-foreground px-3 py-1 rounded-full bg-surface-secondary border border-border">
+                  <span className="w-2 h-2 rounded-full bg-brand-dark dark:bg-brand-primary" />
                   Privileged Access Active
                 </div>
               </div>
@@ -241,16 +241,16 @@ export default function Dashboard() {
 
         {/* Getting Started (if no data) */}
         {!loading && stats.totalQuestions === 0 && (
-          <Card className="border-dashed">
+          <Card className="border-dashed border-border">
             <CardContent className="py-12">
               <div className="text-center">
-                <div className="w-16 h-16 bg-accent rounded-full flex items-center justify-center mx-auto mb-4">
-                  <FileQuestion className="h-8 w-8 text-primary" />
+                <div className="w-14 h-14 bg-brand-primary/35 dark:bg-brand-primary/15 rounded-xl flex items-center justify-center mx-auto mb-4 border border-brand-primary/40">
+                  <FileQuestion className="h-7 w-7 text-foreground dark:text-brand-primary" />
                 </div>
-                <h3 className="text-lg font-semibold mb-2">Get Started</h3>
-                <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-                  Start by uploading your question bank. You can import questions from a CSV file
-                  with support for all four aptitude domains.
+                <h3 className="text-lg font-semibold mb-2">Get Started with Meritex</h3>
+                <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
+                  Start by uploading your question bank. Import questions from a CSV file
+                  across all supported aptitude and technical domains.
                 </p>
                 <Button onClick={() => navigate('/dashboard/questions')}>
                   <Upload className="mr-2 h-4 w-4" />

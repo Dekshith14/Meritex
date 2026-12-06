@@ -2,108 +2,131 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Modern Blue SaaS Design System - Assessment Platform */
+/* Meritex Design System — Minimalist, Refined SaaS Identity
+ * Foundational Brand Colors:
+ *   Primary Soft Mint: #B9F5D0
+ *   Deep Forest:       #101B17
+ */
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 221 39% 11%;
+    --brand-mint: 143 75% 84.3%;
+    --brand-forest: 158 26% 8.4%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 221 39% 11%;
+    /* Light Theme Surfaces & Neutrals */
+    --background: 140 27% 98%;          /* #F7FAF8 */
+    --surface: 0 0% 100%;               /* #FFFFFF */
+    --surface-secondary: 140 24% 95%;   /* #EFF5F1 */
+    --foreground: 158 26% 8.4%;         /* #101B17 */
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 221 39% 11%;
+    --card: 0 0% 100%;                  /* #FFFFFF */
+    --card-foreground: 158 26% 8.4%;    /* #101B17 */
 
-    --primary: 221 83% 53%;
-    --primary-foreground: 210 40% 98%;
+    --popover: 0 0% 100%;               /* #FFFFFF */
+    --popover-foreground: 158 26% 8.4%; /* #101B17 */
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --primary: 158 26% 8.4%;            /* #101B17 Deep Forest */
+    --primary-foreground: 0 0% 100%;    /* #FFFFFF */
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --secondary: 140 24% 95%;           /* #EFF5F1 */
+    --secondary-foreground: 158 26% 8.4%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --muted: 137 21% 93%;               /* #EAF1EC */
+    --muted-foreground: 148 9% 36%;     /* #53645B */
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --accent: 143 56% 91%;              /* Subtle Mint Tint #DBF7E6 for interactive surfaces */
+    --accent-foreground: 158 26% 8.4%;  /* #101B17 */
 
-    --success: 142 70% 45%;
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 152 69% 31%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 38 92% 50%;
+    --warning: 32 92% 38%;
     --warning-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221 83% 53%;
+    --border: 138 19% 90%;              /* #DFE9E2 */
+    --input: 138 17% 84%;               /* #D1DFD6 */
+    --ring: 158 26% 18%;
 
     --radius: 0.625rem;
 
+    /* Sidebar Navigation */
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 221 39% 11%;
-    --sidebar-primary: 221 83% 53%;
+    --sidebar-foreground: 158 26% 8.4%;
+    --sidebar-primary: 158 26% 8.4%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 210 40% 96.1%;
-    --sidebar-accent-foreground: 221 83% 53%;
-    --sidebar-border: 214.3 31.8% 91.4%;
-    --sidebar-ring: 221 83% 53%;
+    --sidebar-accent: 143 65% 91%;      /* Active nav soft mint wash */
+    --sidebar-accent-foreground: 158 26% 8.4%;
+    --sidebar-border: 138 19% 90%;
+    --sidebar-ring: 158 26% 18%;
 
-    /* Custom tokens for assessment platform */
-    --blue-glow: 221 83% 60%;
-    --gradient-start: 221 83% 53%;
-    --gradient-end: 215 83% 60%;
+    /* Chart Tokens */
+    --chart-1: 158 26% 14%;
+    --chart-2: 143 60% 54%;
+    --chart-3: 158 20% 38%;
+    --chart-4: 143 75% 84%;
+    --chart-5: 32 92% 45%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    --brand-mint: 143 75% 84.3%;
+    --brand-forest: 158 26% 8.4%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    /* Dark Theme Surfaces & Neutrals */
+    --background: 158 26% 8.4%;         /* #101B17 Deep Forest */
+    --surface: 150 21% 11.4%;           /* #17231D */
+    --surface-secondary: 148 21% 14.3%; /* #1D2C24 */
+    --foreground: 140 43% 97%;          /* #F4FAF6 */
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --card: 150 21% 11.4%;              /* #17231D */
+    --card-foreground: 140 43% 97%;     /* #F4FAF6 */
 
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --popover: 150 21% 11.4%;           /* #17231D */
+    --popover-foreground: 140 43% 97%;  /* #F4FAF6 */
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --primary: 143 75% 84.3%;           /* #B9F5D0 Soft Mint */
+    --primary-foreground: 158 26% 8.4%; /* #101B17 Deep Forest */
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --secondary: 148 21% 14.3%;         /* #1D2C24 */
+    --secondary-foreground: 140 43% 97%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --muted: 146 19% 16.5%;             /* #223229 */
+    --muted-foreground: 139 13% 69%;    /* #A6B9AC */
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --accent: 148 22% 17.5%;            /* #23372C Elevated hover surface */
+    --accent-foreground: 140 43% 97%;   /* #F4FAF6 */
 
-    --success: 142 60% 40%;
-    --success-foreground: 0 0% 100%;
+    --destructive: 0 68% 52%;
+    --destructive-foreground: 0 0% 100%;
 
-    --warning: 38 80% 45%;
-    --warning-foreground: 0 0% 100%;
+    --success: 146 62% 48%;
+    --success-foreground: 158 26% 8.4%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    --warning: 38 92% 56%;
+    --warning-foreground: 158 26% 8.4%;
 
-    --sidebar-background: 222.2 84% 3.9%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 217.2 91.2% 59.8%;
-    --sidebar-primary-foreground: 222.2 47.4% 11.2%;
-    --sidebar-accent: 217.2 32.6% 17.5%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217.2 32.6% 17.5%;
-    --sidebar-ring: 224.3 76.3% 48%;
+    --border: 143 17% 20.4%;            /* #2B3D32 */
+    --input: 143 17% 22%;
+    --ring: 143 75% 84.3%;              /* #B9F5D0 */
 
-    --blue-glow: 221 83% 50%;
-    --gradient-start: 221 83% 55%;
-    --gradient-end: 215 83% 65%;
+    /* Sidebar Navigation */
+    --sidebar-background: 155 24% 9.6%; /* #131F1A */
+    --sidebar-foreground: 140 43% 97%;
+    --sidebar-primary: 143 75% 84.3%;
+    --sidebar-primary-foreground: 158 26% 8.4%;
+    --sidebar-accent: 148 24% 16.5%;
+    --sidebar-accent-foreground: 143 75% 84.3%;
+    --sidebar-border: 143 17% 20.4%;
+    --sidebar-ring: 143 75% 84.3%;
+
+    /* Chart Tokens */
+    --chart-1: 143 75% 84.3%;
+    --chart-2: 146 62% 48%;
+    --chart-3: 140 20% 68%;
+    --chart-4: 148 25% 34%;
+    --chart-5: 38 92% 56%;
   }
 }
 
@@ -112,12 +135,24 @@
     @apply border-border;
   }
 
-  body {
-    @apply bg-background text-foreground antialiased;
-    font-feature-settings: "rlig" 1, "calt" 1;
+  html {
+    font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
   }
 
-  /* Custom scrollbar */
+  body {
+    @apply bg-background text-foreground antialiased font-sans;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  /* Accessible keyboard focus indicator */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  /* Custom subtle scrollbar */
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -128,65 +163,100 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply bg-muted-foreground/30 rounded-full hover:bg-muted-foreground/50 transition-colors;
+    @apply bg-muted-foreground/25 rounded-full hover:bg-muted-foreground/45 transition-colors;
   }
 }
 
 @layer components {
-  /* Gradient button variant */
-  .btn-gradient {
-    @apply bg-gradient-to-r from-primary to-[hsl(var(--gradient-end))] text-primary-foreground hover:opacity-90 transition-opacity;
+  /* Primary Meritex CTA styling (clean, restrained, no flashy gradients) */
+  .btn-gradient,
+  .btn-meritex {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90 transition-colors;
   }
 
-  /* Card hover effect */
+  /* Subtle mint highlight pill / badge */
+  .mint-pill {
+    @apply bg-brand-primary text-brand-dark border border-brand-dark/10 font-semibold;
+  }
+
+  /* Clean card hover effect */
   .card-hover {
-    @apply transition-all duration-200 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-0.5;
+    @apply transition-all duration-200 hover:border-foreground/20 hover:shadow-sm;
   }
 
-  /* Domain badges */
+  /* Domain badges — restrained semantic tints */
   .badge-behavioral {
-    @apply bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300;
+    @apply bg-surface-secondary text-foreground border border-border;
   }
 
   .badge-arithmetic {
-    @apply bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300;
+    @apply bg-brand-primary/35 text-foreground dark:bg-brand-primary/15 dark:text-brand-primary border border-brand-primary/40;
   }
 
   .badge-logical {
-    @apply bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300;
+    @apply bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/20;
   }
 
   .badge-quantitative {
-    @apply bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300;
+    @apply bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20;
   }
 
   /* Status badges */
   .status-passed {
-    @apply bg-success/10 text-success border-success/20;
+    @apply bg-success/15 text-success border border-success/30 hover:bg-success/20;
   }
 
   .status-failed {
-    @apply bg-destructive/10 text-destructive border-destructive/20;
+    @apply bg-destructive/15 text-destructive border border-destructive/30 hover:bg-destructive/20;
   }
 
   .status-pending {
-    @apply bg-warning/10 text-warning border-warning/20;
+    @apply bg-warning/15 text-warning border border-warning/30 hover:bg-warning/20;
+  }
+
+  /* Typographic hierarchy helpers */
+  .heading-display {
+    @apply text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] text-foreground;
+  }
+
+  .heading-page {
+    @apply text-2xl lg:text-3xl font-semibold tracking-tight text-foreground;
+  }
+
+  .heading-section {
+    @apply text-lg font-semibold tracking-tight text-foreground;
   }
 }
 
 @layer utilities {
-  /* Gradient text */
   .text-gradient {
-    @apply bg-gradient-to-r from-primary to-[hsl(var(--gradient-end))] bg-clip-text text-transparent;
+    @apply text-foreground;
   }
 
-  /* Glass effect */
   .glass {
-    @apply bg-background/80 backdrop-blur-sm border border-border/50;
+    @apply bg-background/85 backdrop-blur-md border border-border;
   }
 
-  /* Focus ring */
   .focus-ring {
     @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

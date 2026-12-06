@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { dirname, join } from 'path';
 import pool from '../config/database.js';
 
@@ -73,8 +73,8 @@ export async function runMigration() {
         client.release();
     }
 }
-// Run if called directly
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Run if called directly (cross-platform Windows + Linux safe)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     runMigration().then(() => {
         console.log('🚀 Migration process finished.');
         process.exit(0);

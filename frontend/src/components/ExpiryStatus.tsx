@@ -59,9 +59,9 @@ const ExpiryStatus: React.FC<ExpiryStatusProps> = ({ expiryDate, className }) =>
   if (!status) return null;
 
   const variants = {
-    expired: "bg-red-50 text-red-700 border-red-100",
-    today: "bg-amber-50 text-amber-700 border-amber-100",
-    upcoming: "bg-orange-50/50 text-orange-700/80 border-orange-100/50"
+    expired: "bg-destructive/10 text-destructive border-destructive/25",
+    today: "bg-warning/10 text-warning border-warning/25",
+    upcoming: "bg-surface-secondary text-foreground border-border"
   };
 
   return (

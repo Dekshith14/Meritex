@@ -1,18 +1,20 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Eye, EyeOff, Mail, AlertCircle, Info } from 'lucide-react';
+import { Loader2, Eye, EyeOff, Mail, AlertCircle, Lock, ArrowLeft } from 'lucide-react';
 import { authAPI } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { BrandLogo } from '@/components/BrandLogo';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function Auth() {
   const [isLoading, setIsLoading] = useState(false);
-  const [identifier, setIdentifier] = useState(''); // Email or Employee ID
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<{ identifier?: string; password?: string }>({});
@@ -23,11 +25,6 @@ export default function Auth() {
   const { toast } = useToast();
 
   useEffect(() => {
-    // Force light theme
-    document.documentElement.classList.remove('dark');
-    document.documentElement.classList.add('light');
-    localStorage.setItem('theme', 'light');
-
     if (user) {
       navigate('/dashboard');
     }
@@ -103,137 +100,149 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#F8FAFC] relative overflow-hidden px-4 selection:bg-[#2563EB]/10">
-      {/* Background Decor */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-[#2563EB]/5 rounded-full blur-3xl opacity-50" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#2563EB]/5 rounded-full blur-3xl opacity-50" />
-
-      {/* Brand Header */}
-      <div className="flex flex-col items-center mb-8 z-10 animate-in fade-in zoom-in duration-700">
-        <div className="mb-4">
-          <img src="/logo.png" alt="XeSkillz" className="w-16 h-16 rounded-xl shadow-lg border border-slate-100" />
-        </div>
-        <h1 className="text-3xl font-black tracking-tight text-[#0F172A]">XeSkillz</h1>
-        <p className="text-slate-500 text-sm font-bold uppercase tracking-wider mt-1 opacity-70">Recruiter Access</p>
+    <div className="min-h-screen flex flex-col justify-between bg-background text-foreground px-4 py-6 relative">
+      {/* Top Bar */}
+      <div className="w-full max-w-6xl mx-auto flex items-center justify-between">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Home
+        </Link>
+        <ThemeToggle />
       </div>
 
-      <Card className="w-full max-w-md border-slate-200 shadow-[0_20px_50px_rgba(0,0,0,0.08)] overflow-hidden z-10 animate-in slide-in-from-bottom-8 duration-500 bg-white">
-        <div className="bg-[#2563EB] h-1.5 w-full opacity-80" />
-        <CardContent className="pt-8 px-8 pb-10">
-          <form onSubmit={isForgotPassword ? handleForgotPassword : handleSignIn} className="space-y-6">
-            <div className="mb-8">
-              <CardTitle className="text-2xl font-black text-[#0F172A]">
-                {isForgotPassword ? 'Reset Password' : 'Welcome Back'}
-              </CardTitle>
-              <CardDescription className="text-slate-500 text-base font-semibold mt-2">
-                {isForgotPassword
-                  ? 'Enter your email to receive a reset link'
-                  : 'Manage your assessments and talent pool'}
-              </CardDescription>
-            </div>
+      {/* Main Centered Auth Card */}
+      <div className="w-full max-w-md mx-auto my-auto py-8">
+        <div className="flex flex-col items-center mb-7">
+          <Link to="/" aria-label="Meritex Home" className="mb-3 focus-ring rounded-md">
+            <BrandLogo variant="auto" size="lg" />
+          </Link>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-secondary text-muted-foreground border border-border">
+            <Lock className="h-3 w-3 text-foreground dark:text-brand-primary" />
+            Recruiter &amp; Administrator Access
+          </span>
+        </div>
 
-            {/* Email/ID Field */}
-            <div className="space-y-2">
-              <Label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">
-                {isForgotPassword ? 'Email Address' : 'Employee ID / Email'}
-              </Label>
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <Input
-                  id="identifier"
-                  placeholder={isForgotPassword ? "you@company.com" : "Enter your ID or email"}
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  className={cn(
-                    "pl-12 h-13 bg-slate-50 border-slate-200 text-[#0F172A] font-medium focus:bg-white focus:border-[#2563EB] transition-all duration-300",
-                    errors.identifier && "border-destructive focus-visible:ring-destructive"
-                  )}
-                />
+        <Card className="border-border bg-card shadow-sm overflow-hidden">
+          <div className="h-1 w-full bg-brand-primary" />
+          <CardContent className="pt-7 px-6 sm:px-8 pb-8">
+            <form onSubmit={isForgotPassword ? handleForgotPassword : handleSignIn} className="space-y-5">
+              <div>
+                <CardTitle className="text-2xl font-bold tracking-tight text-foreground">
+                  {isForgotPassword ? 'Reset Password' : 'Sign in to Meritex'}
+                </CardTitle>
+                <CardDescription className="text-muted-foreground text-sm mt-1.5">
+                  {isForgotPassword
+                    ? 'Enter your email address to receive a password reset link.'
+                    : 'Manage your assessments, question banks, and candidates.'}
+                </CardDescription>
               </div>
-              {errors.identifier && (
-                <p className="text-xs font-bold text-destructive mt-1.5 ml-1 flex items-center gap-1.5 animate-in fade-in">
-                  <AlertCircle className="w-3.5 h-3.5" /> {errors.identifier}
-                </p>
-              )}
-            </div>
 
-            {/* Password Field */}
-            {!isForgotPassword && (
-              <div className="space-y-2">
-                <Label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Password</Label>
+              {/* Email / Employee ID Field */}
+              <div className="space-y-1.5">
+                <Label htmlFor="identifier" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {isForgotPassword ? 'Email Address' : 'Employee ID or Email'}
+                </Label>
                 <div className="relative">
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    id="identifier"
+                    placeholder={isForgotPassword ? 'you@company.com' : 'Enter your ID or email'}
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    autoComplete="username"
                     className={cn(
-                      "px-4 h-13 bg-slate-50 border-slate-200 text-[#0F172A] font-medium focus:bg-white focus:border-[#2563EB] transition-all duration-300",
-                      errors.password && "border-destructive focus-visible:ring-destructive"
+                      'pl-10 h-11 bg-surface-secondary/50 border-border focus:bg-surface',
+                      errors.identifier && 'border-destructive focus-visible:ring-destructive'
                     )}
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-lg hover:bg-slate-100 text-slate-400 transition-colors"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
                 </div>
-                {errors.password && (
-                  <p className="text-xs font-bold text-destructive mt-1.5 ml-1 flex items-center gap-1.5 animate-in fade-in">
-                    <AlertCircle className="w-3.5 h-3.5" /> {errors.password}
+                {errors.identifier && (
+                  <p className="text-xs font-medium text-destructive mt-1 flex items-center gap-1.5">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {errors.identifier}
                   </p>
                 )}
+              </div>
 
-                <div className="flex flex-col gap-4 mt-4">
-                  <div className="flex items-start gap-3 text-slate-600 text-[13px] font-semibold bg-slate-50 p-4 rounded-xl border border-slate-100">
-                    <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#2563EB]" />
-                    <span>Access requires verified recruiter credentials.</span>
-                  </div>
-
-                  <div className="flex justify-end">
+              {/* Password Field */}
+              {!isForgotPassword && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="password" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Password
+                    </Label>
                     <button
                       type="button"
                       onClick={() => setIsForgotPassword(true)}
-                      className="text-xs font-extrabold text-[#2563EB] hover:text-[#1D4ED8] transition-colors"
+                      className="text-xs font-semibold text-foreground/80 hover:text-foreground dark:text-brand-primary dark:hover:text-brand-primary/80 transition-colors"
                     >
-                      Forgot Your Password?
+                      Forgot password?
                     </button>
                   </div>
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="••••••••"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      autoComplete="current-password"
+                      className={cn(
+                        'pr-11 h-11 bg-surface-secondary/50 border-border focus:bg-surface',
+                        errors.password && 'border-destructive focus-visible:ring-destructive'
+                      )}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-md hover:bg-muted text-muted-foreground transition-colors"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {errors.password && (
+                    <p className="text-xs font-medium text-destructive mt-1 flex items-center gap-1.5">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {errors.password}
+                    </p>
+                  )}
                 </div>
-              </div>
-            )}
-
-            {isForgotPassword && (
-              <div className="flex justify-start">
-                <button
-                  type="button"
-                  onClick={() => setIsForgotPassword(false)}
-                  className="text-xs font-extrabold text-[#2563EB] hover:text-[#1D4ED8] transition-colors"
-                >
-                  &larr; Back to Sign In
-                </button>
-              </div>
-            )}
-
-            <Button
-              type="submit"
-              className="w-full h-13 text-base font-black bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-xl shadow-[#2563EB]/20 transition-all hover:scale-[1.01] active:scale-[0.99]"
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <Loader2 className="h-5 w-5 animate-spin mr-2" />
-              ) : (
-                isForgotPassword ? 'Send Reset Link' : 'Sign in to Dashboard'
               )}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
 
-      <div className="mt-12 text-slate-400 text-[10px] font-black tracking-[0.3em] uppercase">
-        XeSkillz • Secure Corporate Gateway
+              {isForgotPassword && (
+                <div className="flex justify-start">
+                  <button
+                    type="button"
+                    onClick={() => setIsForgotPassword(false)}
+                    className="text-xs font-semibold text-foreground/80 hover:text-foreground dark:text-brand-primary transition-colors"
+                  >
+                    &larr; Back to Sign In
+                  </button>
+                </div>
+              )}
+
+              <Button type="submit" className="w-full h-11 text-sm font-semibold" disabled={isLoading}>
+                {isLoading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    {isForgotPassword ? 'Sending Link...' : 'Signing In...'}
+                  </>
+                ) : isForgotPassword ? (
+                  'Send Reset Link'
+                ) : (
+                  'Sign In to Dashboard'
+                )}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Footer */}
+      <div className="text-center text-muted-foreground text-xs">
+        Meritex &bull; Secure Corporate Gateway
       </div>
     </div>
   );

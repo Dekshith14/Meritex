@@ -161,7 +161,7 @@ export default function SendLinkDialog({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-5 w-5 rounded-full hover:bg-destructive hover:text-white transition-colors"
+                      className="h-5 w-5 rounded-full hover:bg-destructive hover:text-destructive-foreground transition-colors"
                       onClick={() => removeEmail(index)}
                     >
                       <X className="h-3 w-3" />

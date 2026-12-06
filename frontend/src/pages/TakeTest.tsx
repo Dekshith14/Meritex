@@ -19,7 +19,10 @@ import {
   ShieldAlert,
   CheckCircle2,
 } from 'lucide-react';
+import { QuestionRenderer } from '@/components/questions/QuestionRenderer';
 import { cn } from '@/lib/utils';
+import { BrandLogo } from '@/components/BrandLogo';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -145,9 +148,29 @@ export default function TakeTest() {
     }
   }, [token]);
 
-  // Timer effect
+  // Timer effect with alerts
   useEffect(() => {
     if (timeRemaining <= 0 || requiresRegistration) return;
+
+    // Countdown alerts at 10m, 5m, 1m
+    if (timeRemaining === 600) {
+      toast({
+        title: "10 minutes remaining",
+        description: "Please start reviewing your flagged and unanswered questions.",
+      });
+    } else if (timeRemaining === 300) {
+      toast({
+        title: "5 minutes remaining",
+        description: "Test will automatically submit when time expires.",
+        variant: "destructive"
+      });
+    } else if (timeRemaining === 60) {
+      toast({
+        title: "1 minute remaining!",
+        description: "Final minute. Finishing and auto-submitting shortly.",
+        variant: "destructive"
+      });
+    }
 
     const interval = setInterval(() => {
       setTimeRemaining((prev) => {
@@ -379,6 +402,20 @@ export default function TakeTest() {
           isFlagged: r.isFlagged,
         });
       });
+
+      // Hydrate any unsynced local responses if available
+      try {
+        const cached = localStorage.getItem(`test_responses_${token}`);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          parsed.forEach(([k, v]: [string, Response]) => {
+            if (!responseMap.has(k) || responseMap.get(k)?.selectedAnswer === null) {
+              responseMap.set(k, v);
+            }
+          });
+        }
+      } catch (e) {}
+
       setResponses(responseMap);
 
       if (candidateData.status === 'pending') {
@@ -456,12 +493,21 @@ export default function TakeTest() {
       isFlagged: currentRes?.isFlagged || false,
     };
 
-    setResponses(new Map(responses.set(questionId, newResponse)));
+    const nextResponses = new Map(responses.set(questionId, newResponse));
+    setResponses(nextResponses);
+
+    // Save to localStorage for instant client-side recovery
+    try {
+      const serialized = Array.from(nextResponses.entries());
+      localStorage.setItem(`test_responses_${token}`, JSON.stringify(serialized));
+    } catch (e) {
+      // LocalStorage quota or access error handled gracefully
+    }
 
     try {
       await testAPI.saveResponse(token!, questionId, newAnswerIndex, newResponse.isFlagged);
     } catch (err) {
-      console.error('Error saving response:', err);
+      console.error('Error saving response to server, kept in local session:', err);
     }
   };
 
@@ -473,7 +519,13 @@ export default function TakeTest() {
       isFlagged: !currentRes?.isFlagged,
     };
 
-    setResponses(new Map(responses.set(questionId, newResponse)));
+    const nextResponses = new Map(responses.set(questionId, newResponse));
+    setResponses(nextResponses);
+
+    try {
+      const serialized = Array.from(nextResponses.entries());
+      localStorage.setItem(`test_responses_${token}`, JSON.stringify(serialized));
+    } catch (e) {}
 
     try {
       await testAPI.saveResponse(token!, questionId, newResponse.selectedAnswer, newResponse.isFlagged);
@@ -498,6 +550,7 @@ export default function TakeTest() {
       setShowSubmitDialog(false);
       setShowWarningDialog(false);
       sessionStorage.removeItem(`test_active_${token}`);
+      localStorage.removeItem(`test_responses_${token}`);
       toast({ title: 'Test submitted!', description: mode === 'auto' ? 'Test was auto-submitted due to time or violations.' : 'Your responses have been recorded.' });
     } catch (err: any) {
       isSubmittingRef.current = false;
@@ -522,12 +575,17 @@ export default function TakeTest() {
 
   if (requiresRegistration && assessmentForRegistration) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-secondary/5 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-background text-foreground flex flex-col justify-between p-4 sm:p-6">
+        <div className="w-full max-w-4xl mx-auto flex items-center justify-between">
+          <BrandLogo variant="auto" size="sm" />
+          <ThemeToggle />
+        </div>
         {!registrationCompleted ? (
-          <Card className="w-full max-w-md">
+          <Card className="w-full max-w-md mx-auto my-auto border-border shadow-sm overflow-hidden">
+            <div className="h-1 w-full bg-brand-primary" />
             <CardHeader className="text-center">
-              <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-md border border-slate-50">
-                <img src="/logo.png" alt="Xevyte" className="w-10 h-10 object-contain" />
+              <div className="mx-auto mb-3">
+                <BrandLogo variant="icon" size="lg" />
               </div>
               <CardTitle className="text-2xl">{assessmentForRegistration.title}</CardTitle>
               {assessmentForRegistration.description && <CardDescription className="mt-2">{assessmentForRegistration.description}</CardDescription>}
@@ -552,7 +610,7 @@ export default function TakeTest() {
             </CardContent>
           </Card>
         ) : (
-          <Card className="w-full max-w-md animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <Card className="w-full max-w-md mx-auto my-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <AlertCircle className="h-5 w-5 text-primary" />
@@ -586,6 +644,7 @@ export default function TakeTest() {
             </CardContent>
           </Card>
         )}
+        <div className="text-center text-xs text-muted-foreground">Powered by Meritex</div>
       </div>
     );
   }
@@ -594,22 +653,31 @@ export default function TakeTest() {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <Card className="max-w-md w-full">
+      <div className="min-h-screen flex flex-col justify-between p-4 sm:p-6 bg-background text-foreground">
+        <div className="w-full max-w-4xl mx-auto flex items-center justify-between">
+          <BrandLogo variant="auto" size="sm" />
+          <ThemeToggle />
+        </div>
+        <Card className="max-w-md w-full mx-auto my-auto">
           <CardContent className="pt-6 text-center">
             <AlertCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
             <h2 className="text-xl font-semibold mb-2">Unable to Load Test</h2>
             <p className="text-muted-foreground">{error}</p>
           </CardContent>
         </Card>
+        <div className="text-center text-xs text-muted-foreground">Powered by Meritex</div>
       </div>
     );
   }
 
   if (isTerminated || (testCompleted && testResult?.stats?.submissionMode === 'auto' && violationCount >= (securityConfig?.maxTabSwitchWarnings || 3))) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-destructive/5">
-        <Card className="max-w-md w-full border-destructive shadow-2xl">
+      <div className="min-h-screen flex flex-col justify-between p-4 sm:p-6 bg-background text-foreground">
+        <div className="w-full max-w-4xl mx-auto flex items-center justify-between">
+          <BrandLogo variant="auto" size="sm" />
+          <ThemeToggle />
+        </div>
+        <Card className="max-w-md w-full mx-auto my-auto border-destructive shadow-sm">
           <CardContent className="pt-8 text-center">
             <div className="w-16 h-16 bg-destructive/10 rounded-full flex items-center justify-center mx-auto mb-6">
               <ShieldAlert className="h-8 w-8 text-destructive" />
@@ -626,14 +694,20 @@ export default function TakeTest() {
             </div>
           </CardContent>
         </Card>
+        <div className="text-center text-xs text-muted-foreground">Powered by Meritex</div>
       </div>
     );
   }
 
   if (testCompleted && testResult) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/5 via-background to-secondary/5">
-        <Card className="max-w-md w-full animate-in fade-in zoom-in duration-500">
+      <div className="min-h-screen flex flex-col justify-between p-4 sm:p-6 bg-background text-foreground">
+        <div className="w-full max-w-4xl mx-auto flex items-center justify-between">
+          <BrandLogo variant="auto" size="sm" />
+          <ThemeToggle />
+        </div>
+        <Card className="max-w-md w-full mx-auto my-auto border-border shadow-sm overflow-hidden animate-in fade-in zoom-in duration-500">
+          <div className="h-1 w-full bg-brand-primary" />
           <CardContent className="pt-8 text-center">
             <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-6">
               <CheckCircle2 className="h-8 w-8 text-success" />
@@ -656,6 +730,7 @@ export default function TakeTest() {
             </div>
           </CardContent>
         </Card>
+        <div className="text-center text-xs text-muted-foreground">Powered by Meritex</div>
       </div>
     );
   }
@@ -708,23 +783,37 @@ export default function TakeTest() {
       </AlertDialog>
 
       {/* Header */}
-      <div className="border-b bg-card sticky top-0 z-10">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-xl font-bold">{assessment.title}</h1>
-              <p className="text-sm text-muted-foreground">Question {currentIndex + 1} of {questions.length}</p>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2 text-sm">
-                <Clock className="h-4 w-4" />
-                <span className={cn("font-mono font-semibold", timeRemaining < 300 && "text-destructive")}>{formatTime(timeRemaining)}</span>
+      <header className="border-b border-border bg-surface/95 backdrop-blur-md sticky top-0 z-10">
+        <div className="container mx-auto px-4 py-3.5">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <BrandLogo variant="icon" size="sm" />
+              <div className="min-w-0">
+                <h1 className="text-base sm:text-lg font-semibold truncate">{assessment.title}</h1>
+                <p className="text-xs text-muted-foreground">
+                  Question {currentIndex + 1} of {questions.length}
+                </p>
               </div>
-              <Button onClick={() => setShowSubmitDialog(true)} variant="default"><Send className="mr-2 h-4 w-4" />Submit</Button>
+            </div>
+            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+              <div className={cn(
+                "flex items-center gap-2 text-sm px-3 py-1.5 rounded-lg border",
+                timeRemaining < 300
+                  ? "bg-destructive/10 border-destructive/30 text-destructive"
+                  : "bg-surface-secondary border-border text-foreground"
+              )}>
+                <Clock className="h-4 w-4" />
+                <span className="font-mono font-semibold tabular-nums">{formatTime(timeRemaining)}</span>
+              </div>
+              <ThemeToggle />
+              <Button onClick={() => setShowSubmitDialog(true)} variant="default">
+                <Send className="mr-2 h-4 w-4" />
+                Submit
+              </Button>
             </div>
           </div>
         </div>
-      </div>
+      </header>
 
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -734,34 +823,22 @@ export default function TakeTest() {
               <CardHeader>
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <Badge variant="secondary" className="px-3 py-1 bg-primary/10 text-primary border-primary/20">
+                    <Badge variant="secondary" className="px-3 py-1 bg-primary/10 text-primary border-primary/20 mb-2">
                       {currentQuestion.domain_name || currentQuestion.domain.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                     </Badge>
-                    <p className="text-xl font-medium leading-relaxed">{currentQuestion.questionText}</p>
                   </div>
-                  <Button variant={currentResponse?.isFlagged ? 'default' : 'outline'} size="icon" onClick={() => toggleFlag(currentQuestion.id)} className={cn(currentResponse?.isFlagged && "bg-warning hover:bg-warning/90 border-warning")}>
+                  <Button variant={currentResponse?.isFlagged ? 'default' : 'outline'} size="icon" onClick={() => toggleFlag(currentQuestion.id)} aria-label="Flag question for review" className={cn(currentResponse?.isFlagged && "bg-warning text-warning-foreground hover:bg-warning/90 border-warning")}>
                     <Flag className="h-4 w-4" />
                   </Button>
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  {currentQuestion.options.map((option, index) => (
-                    <div
-                      key={index}
-                      className={cn(
-                        "flex items-center space-x-4 border-2 rounded-xl p-5 transition-all cursor-pointer group hover:border-primary/40",
-                        currentResponse?.selectedAnswer === index ? "bg-primary/5 border-primary ring-1 ring-primary" : "bg-card border-border hover:bg-accent/50"
-                      )}
-                      onClick={() => handleAnswerChange(currentQuestion.id, index)}
-                    >
-                      <div className={cn("w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors", currentResponse?.selectedAnswer === index ? "border-primary bg-primary" : "border-muted-foreground/30")}>
-                        {currentResponse?.selectedAnswer === index && <div className="w-2 h-2 rounded-full bg-white" />}
-                      </div>
-                      <span className="text-lg font-medium">{option}</span>
-                    </div>
-                  ))}
-                </div>
+                <QuestionRenderer
+                  questionText={currentQuestion.questionText}
+                  options={currentQuestion.options}
+                  selectedOption={currentResponse?.selectedAnswer ?? null}
+                  onSelectOption={(idx) => handleAnswerChange(currentQuestion.id, idx)}
+                />
 
                 <div className="mt-8 flex justify-between items-center pt-6 border-t font-semibold">
                   <div className="flex gap-4">
@@ -818,7 +895,7 @@ export default function TakeTest() {
                           {isFlagged && (
                             <div className="absolute -top-1 -right-1">
                               <span className="flex h-3 w-3 items-center justify-center rounded-full bg-warning shadow-sm">
-                                <Flag className="h-2 w-2 text-white fill-current" />
+                                <Flag className="h-2 w-2 text-warning-foreground fill-current" />
                               </span>
                             </div>
                           )}

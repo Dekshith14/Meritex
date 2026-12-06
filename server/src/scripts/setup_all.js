@@ -1,22 +1,10 @@
 import { readdirSync, readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import pg from 'pg';
-import dotenv from 'dotenv';
+import pool from '../config/database.js';
 
-dotenv.config();
-
-const { Pool } = pg;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-
-const pool = new Pool({
-    host: process.env.DB_HOST || 'localhost',
-    port: parseInt(process.env.DB_PORT || '5432'),
-    database: process.env.DB_NAME || 'aptitude_ace',
-    user: process.env.DB_USER || 'postgres',
-    password: process.env.DB_PASSWORD,
-});
 
 async function runMigrations() {
     const client = await pool.connect();

@@ -323,7 +323,7 @@ export default function Assessments() {
           <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-background/80 backdrop-blur-xl border border-primary/20 shadow-2xl rounded-2xl p-4 flex items-center gap-6 animate-in slide-in-from-bottom-8 duration-300">
             <div className="flex items-center gap-3 pr-6 border-r">
               <div className="h-4 w-4 rounded bg-primary flex items-center justify-center">
-                <CheckSquare className="h-3 w-3 text-white" />
+                <CheckSquare className="h-3 w-3 text-primary-foreground" />
               </div>
               <span className="text-sm font-black text-primary">
                 {selectedIds.length} Assessments Selected
@@ -353,31 +353,26 @@ export default function Assessments() {
         )}
 
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border">
           <div>
-            <h1 className="text-2xl lg:text-3xl font-bold">Assessments</h1>
-            <p className="text-muted-foreground mt-1">
-              Create and manage your aptitude tests
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Assessments</h1>
+            <p className="text-sm text-muted-foreground mt-1">
+              Create and manage tests, candidate invitations, and access windows.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             {assessments.length > 0 && (
               <Button 
                 variant="outline" 
+                size="sm"
                 onClick={toggleSelectAll}
-                className={cn(
-                  "font-bold",
-                  selectedIds.length === assessments.length ? "bg-primary/5 border-primary/20 text-primary" : ""
-                )}
+                className={selectedIds.length === assessments.length ? "bg-muted" : ""}
               >
-                {selectedIds.length === assessments.length ? (
-                  <><CheckSquare className="mr-2 h-4 w-4" /> Deselect All</>
-                ) : (
-                  <><Layout className="mr-2 h-4 w-4" /> Select All</>
-                )}
+                <CheckSquare className="mr-2 h-4 w-4" />
+                {selectedIds.length === assessments.length ? "Deselect All" : "Select All"}
               </Button>
             )}
-            <Button onClick={() => navigate('/dashboard/assessments/new')}>
+            <Button size="sm" onClick={() => navigate('/dashboard/assessments/new')}>
               <Plus className="mr-2 h-4 w-4" />
               Create Assessment
             </Button>
@@ -408,347 +403,337 @@ export default function Assessments() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {assessments.map((assessment) => (
-              <Card 
-                key={assessment.id} 
-                className={cn(
-                  "card-hover border-border/50 flex flex-col h-full relative group transition-all duration-300",
-                  selectedIds.includes(assessment.id) ? "ring-2 ring-primary border-primary bg-primary/[0.02]" : ""
-                )}
-              >
-                {/* Selection Checkbox */}
-                <div 
-                  className={cn(
-                    "absolute top-4 left-4 z-10 transition-all duration-300 cursor-pointer",
-                    selectedIds.includes(assessment.id) ? "opacity-100 scale-110" : "opacity-0 group-hover:opacity-100 scale-100"
-                  )}
-                  onClick={() => toggleSelect(assessment.id)}
-                >
-                  <div className={cn(
-                    "h-6 w-6 rounded-lg border-2 flex items-center justify-center transition-colors",
-                    selectedIds.includes(assessment.id) ? "bg-primary border-primary text-white" : "bg-background border-muted-foreground/30 hover:border-primary"
-                  )}>
-                    {selectedIds.includes(assessment.id) && <CheckSquare className="h-4 w-4" />}
-                  </div>
-                </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {assessments.map((assessment) => {
+              const isExpired = assessment.available_until && new Date(assessment.available_until) < new Date();
+              const isSelected = selectedIds.includes(assessment.id);
 
-                <CardHeader className="pb-3 pl-12">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <Badge variant="outline" className={cn(
-                          "text-[10px] font-bold uppercase tracking-wider py-0 px-2 h-5",
-                          assessment.status === 'active' ? "border-green-500 text-green-500" :
-                            assessment.status === 'completed' ? "border-blue-500 text-blue-500" :
-                              "border-muted-foreground text-muted-foreground"
-                        )}>
-                          {assessment.status}
-                        </Badge>
-                        {assessment.creator_role && (
-                          <Badge variant="secondary" className="text-[10px] py-0 px-2 h-5 bg-primary/5 text-primary border-primary/10">
-                            {assessment.creator_role}
-                          </Badge>
-                        )}
-                      </div>
-                      <CardTitle className="text-lg truncate font-bold">{assessment.title}</CardTitle>
-                      <div className="mt-1 h-3" />
+              return (
+                <Card 
+                  key={assessment.id} 
+                  className={cn(
+                    "border border-border flex flex-col h-full relative group transition-colors bg-card hover:border-foreground/20",
+                    isSelected ? "ring-2 ring-primary border-primary bg-primary/[0.02]" : ""
+                  )}
+                >
+                  {/* Selection Checkbox */}
+                  <div 
+                    className={cn(
+                      "absolute top-4 left-4 z-10 transition-opacity cursor-pointer",
+                      isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                    )}
+                    onClick={() => toggleSelect(assessment.id)}
+                  >
+                    <div className={cn(
+                      "h-5 w-5 rounded border flex items-center justify-center transition-colors",
+                      isSelected ? "bg-primary border-primary text-primary-foreground" : "bg-background border-border hover:border-foreground/50"
+                    )}>
+                      {isSelected && <CheckSquare className="h-3.5 w-3.5" />}
                     </div>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0">
-                          <MoreVertical className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => copyShareLink(assessment.share_token)}>
-                          <Copy className="mr-2 h-4 w-4" />
-                          Copy Link
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => {
-                          setSendLinkAssessment({ id: assessment.id, title: assessment.title });
-                          setShowSendLinkDialog(true);
-                        }}>
-                          <Mail className="mr-2 h-4 w-4" />
-                          Send Link
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => window.open(`/test/${assessment.share_token}`, '_blank')}
-                        >
-                          <ExternalLink className="mr-2 h-4 w-4" />
-                          Preview Test
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => updateAssessmentStatus(assessment.id, assessment.status === 'active' ? 'inactive' : 'active')}>
-                          <ClipboardList className="mr-2 h-4 w-4" />
-                          Mark as {assessment.status === 'active' ? 'Inactive' : 'Active'}
-                        </DropdownMenuItem>
-                        {assessment.status !== 'completed' && (
-                          <DropdownMenuItem onClick={() => updateAssessmentStatus(assessment.id, 'completed')}>
-                            <CheckSquare className="mr-2 h-4 w-4" />
-                            Mark as Completed
-                          </DropdownMenuItem>
-                        )}
-                        <DropdownMenuItem onClick={() => {
-                          setSelectedAssessment(assessment);
-                          setShowSettingsDialog(true);
-                        }}>
-                          <Settings className="mr-2 h-4 w-4" />
-                          View Settings
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          className="text-destructive font-bold"
-                          onClick={() => deleteAssessment(assessment.id)}
-                        >
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
                   </div>
-                </CardHeader>
-                <CardContent className="space-y-4 flex-1 flex flex-col p-5">
-                  {quickEditId === assessment.id ? (
-                    <div className="space-y-4 animate-in fade-in slide-in-from-top-2">
-                       <div className="space-y-2">
-                         <div className="flex items-center justify-between">
-                            <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Duration</Label>
-                            <span className="text-xs font-bold text-primary">{quickEditData?.duration} min</span>
-                         </div>
-                          <div className="flex items-center gap-3">
-                            <div className="flex items-center gap-1.5 bg-background border rounded-xl p-1 shadow-sm">
-                              <Button 
-                                type="button"
-                                variant="ghost" 
-                                size="icon" 
-                                className="h-8 w-8 rounded-lg hover:bg-primary/10"
-                                onClick={() => setQuickEditData(prev => prev ? { ...prev, duration: Math.max(1, prev.duration > 5 ? prev.duration - 5 : prev.duration - 1) } : null)}
-                                disabled={(quickEditData?.duration || 0) <= 1}
-                              >
-                                <Minus className="h-3.5 w-3.5" />
-                              </Button>
-                              <Input 
-                                type="number"
-                                className="w-14 h-8 text-center font-black border-none bg-transparent focus-visible:ring-0 p-0"
-                                min={1}
-                                max={180}
-                                value={quickEditData?.duration || 60}
-                                onChange={(e) => {
-                                  const val = Math.min(180, Math.max(1, parseInt(e.target.value) || 0));
-                                  setQuickEditData(prev => prev ? { ...prev, duration: val } : null);
-                                }}
-                              />
-                              <Button 
-                                type="button"
-                                variant="ghost" 
-                                size="icon" 
-                                className="h-8 w-8 rounded-lg hover:bg-primary/10"
-                                onClick={() => setQuickEditData(prev => prev ? { ...prev, duration: Math.min(180, prev.duration < 5 ? prev.duration + 1 : prev.duration + 5) } : null)}
-                                disabled={(quickEditData?.duration || 0) >= 180}
-                              >
-                                <Plus className="h-3.5 w-3.5" />
-                              </Button>
+
+                  <CardHeader className="p-4 pb-3 pl-11">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5 mb-1.5">
+                          <span className={cn(
+                            "inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded border capitalize",
+                            assessment.status === 'active' ? "border-success/30 bg-success/10 text-success" :
+                            assessment.status === 'completed' ? "border-brand-dark/15 dark:border-brand-primary/30 bg-brand-primary/30 dark:bg-brand-primary/15 text-foreground dark:text-brand-primary" :
+                            "border-border bg-muted text-muted-foreground"
+                          )}>
+                            {assessment.status}
+                          </span>
+                          {assessment.creator_role && (
+                            <span className="inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded border border-border bg-muted text-muted-foreground">
+                              {assessment.creator_role}
+                            </span>
+                          )}
+                        </div>
+                        <h2 className="text-base font-semibold text-foreground truncate" title={assessment.title}>
+                          {assessment.title}
+                        </h2>
+                      </div>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-foreground shrink-0">
+                            <MoreVertical className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => copyShareLink(assessment.share_token)}>
+                            <Copy className="mr-2 h-4 w-4" />
+                            Copy Link
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => {
+                            setSendLinkAssessment({ id: assessment.id, title: assessment.title });
+                            setShowSendLinkDialog(true);
+                          }}>
+                            <Mail className="mr-2 h-4 w-4" />
+                            Send Link
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => window.open(`/test/${assessment.share_token}`, '_blank')}
+                          >
+                            <ExternalLink className="mr-2 h-4 w-4" />
+                            Preview Test
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => updateAssessmentStatus(assessment.id, assessment.status === 'active' ? 'inactive' : 'active')}>
+                            <ClipboardList className="mr-2 h-4 w-4" />
+                            Mark as {assessment.status === 'active' ? 'Inactive' : 'Active'}
+                          </DropdownMenuItem>
+                          {assessment.status !== 'completed' && (
+                            <DropdownMenuItem onClick={() => updateAssessmentStatus(assessment.id, 'completed')}>
+                              <CheckSquare className="mr-2 h-4 w-4" />
+                              Mark as Completed
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem onClick={() => {
+                            setSelectedAssessment(assessment);
+                            setShowSettingsDialog(true);
+                          }}>
+                            <Settings className="mr-2 h-4 w-4" />
+                            View Settings
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            className="text-destructive font-medium"
+                            onClick={() => deleteAssessment(assessment.id)}
+                          >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  </CardHeader>
+
+                  <CardContent className="p-4 pt-0 space-y-3.5 flex-1 flex flex-col">
+                    {quickEditId === assessment.id ? (
+                      <div className="space-y-3 pt-2">
+                         <div className="space-y-1.5">
+                            <div className="flex items-center justify-between">
+                               <Label className="text-xs text-muted-foreground font-medium">Duration</Label>
+                               <span className="text-xs font-semibold tabular-nums text-foreground">{quickEditData?.duration} min</span>
                             </div>
-                            <span className="text-[10px] uppercase font-bold text-muted-foreground/60 italic">
-                              1 - 180 min
+                            <div className="flex items-center gap-2">
+                              <div className="flex items-center border border-border rounded-md bg-background">
+                                <Button 
+                                  type="button"
+                                  variant="ghost" 
+                                  size="icon" 
+                                  className="h-7 w-7 rounded-none"
+                                  onClick={() => setQuickEditData(prev => prev ? { ...prev, duration: Math.max(1, prev.duration > 5 ? prev.duration - 5 : prev.duration - 1) } : null)}
+                                  disabled={(quickEditData?.duration || 0) <= 1}
+                                >
+                                  <Minus className="h-3.5 w-3.5" />
+                                </Button>
+                                <Input 
+                                  type="number"
+                                  className="w-12 h-7 text-center font-medium text-xs border-none bg-transparent focus-visible:ring-0 p-0"
+                                  min={1}
+                                  max={180}
+                                  value={quickEditData?.duration || 60}
+                                  onChange={(e) => {
+                                    const val = Math.min(180, Math.max(1, parseInt(e.target.value) || 0));
+                                    setQuickEditData(prev => prev ? { ...prev, duration: val } : null);
+                                  }}
+                                />
+                                <Button 
+                                  type="button"
+                                  variant="ghost" 
+                                  size="icon" 
+                                  className="h-7 w-7 rounded-none"
+                                  onClick={() => setQuickEditData(prev => prev ? { ...prev, duration: Math.min(180, prev.duration < 5 ? prev.duration + 1 : prev.duration + 5) } : null)}
+                                  disabled={(quickEditData?.duration || 0) >= 180}
+                                >
+                                  <Plus className="h-3.5 w-3.5" />
+                                </Button>
+                              </div>
+                              <span className="text-[11px] text-muted-foreground">
+                                1–180 min
+                              </span>
+                            </div>
+                         </div>
+
+                         <div className="space-y-2 p-2.5 rounded-md border border-border bg-muted/30">
+                            <div className="space-y-1">
+                              <Label className="text-[11px] text-muted-foreground font-medium flex items-center gap-1">
+                                <Clock className="h-3 w-3" /> Start Window
+                              </Label>
+                              <Input 
+                                type="datetime-local" 
+                                value={quickEditData?.availableFrom || ''}
+                                onChange={(e) => setQuickEditData(prev => prev ? { ...prev, availableFrom: e.target.value } : null)}
+                                className="h-7 text-xs bg-background border-border"
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-[11px] text-muted-foreground font-medium flex items-center gap-1">
+                                <Calendar className="h-3 w-3" /> End Window
+                              </Label>
+                              <Input 
+                                type="datetime-local" 
+                                value={quickEditData?.availableUntil || ''}
+                                onChange={(e) => setQuickEditData(prev => prev ? { ...prev, availableUntil: e.target.value } : null)}
+                                className="h-7 text-xs bg-background border-border"
+                              />
+                            </div>
+                         </div>
+
+                         <div className="flex gap-2 pt-1">
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className="flex-1 h-8 text-xs"
+                              onClick={() => setQuickEditId(null)}
+                              disabled={saveLoading}
+                            >
+                              Cancel
+                            </Button>
+                            <Button 
+                              size="sm" 
+                              className="flex-1 h-8 text-xs"
+                              onClick={async () => {
+                                setSaveLoading(true);
+                                try {
+                                  const fromDate = quickEditData?.availableFrom ? new Date(quickEditData.availableFrom).toISOString() : null;
+                                  const untilDate = quickEditData?.availableUntil ? new Date(quickEditData.availableUntil).toISOString() : null;
+
+                                  const updates = {
+                                    durationMinutes: quickEditData!.duration,
+                                    availableFrom: fromDate,
+                                    availableUntil: untilDate
+                                  };
+                                  await assessmentsAPI.update(assessment.id, updates);
+                                  setAssessments(prev => prev.map(a => 
+                                    a.id === assessment.id ? { 
+                                      ...a, 
+                                      duration_minutes: updates.durationMinutes,
+                                      available_from: updates.availableFrom, 
+                                      available_until: updates.availableUntil
+                                    } : a
+                                  ));
+                                  toast({ title: 'Assessment updated', description: 'Changes saved successfully.' });
+                                  setQuickEditId(null);
+                                } catch (err) {
+                                  toast({ title: 'Error', description: 'Failed to update assessment.', variant: 'destructive' });
+                                } finally {
+                                  setSaveLoading(false);
+                                }
+                              }}
+                              disabled={saveLoading}
+                            >
+                              {saveLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : "Save"}
+                            </Button>
+                         </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-3 flex-1 flex flex-col justify-between">
+                        {/* Meta stats */}
+                        <div className="flex items-center gap-3 text-xs text-muted-foreground pb-2.5 border-b border-border">
+                          <span className="flex items-center gap-1">
+                            <Clock className="h-3.5 w-3.5" />
+                            {assessment.duration_minutes} min
+                          </span>
+                          <span>•</span>
+                          <span className="flex items-center gap-1">
+                            <ClipboardList className="h-3.5 w-3.5" />
+                            {getTotalQuestions(assessment.questions_config)} questions
+                          </span>
+                          <span>•</span>
+                          <span className="flex items-center gap-1">
+                            <Users className="h-3.5 w-3.5" />
+                            {assessment.candidate_count || 0} registered
+                          </span>
+                        </div>
+
+                        {/* Windows (Start & Expiration) */}
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          <div className="p-2 rounded border border-border bg-muted/20 flex flex-col gap-1">
+                            <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Starts</span>
+                            <span className="text-foreground font-medium truncate flex items-center gap-1">
+                              <Clock className="h-3 w-3 text-muted-foreground shrink-0" />
+                              {assessment.available_from ? format(new Date(assessment.available_from), 'MMM d, HH:mm') : 'Anytime'}
                             </span>
                           </div>
-                       </div>
 
-                       <div className="grid grid-cols-1 gap-3 bg-muted/30 p-3 rounded-xl border border-border/50">
-                          <div className="space-y-1.5">
-                            <Label className="text-[10px] font-black uppercase text-muted-foreground flex items-center gap-1 tracking-widest">
-                              <Clock className="h-3 w-3" /> Start Window
-                            </Label>
-                            <Input 
-                              type="datetime-local" 
-                              value={quickEditData?.availableFrom || ''}
-                              onChange={(e) => setQuickEditData(prev => prev ? { ...prev, availableFrom: e.target.value } : null)}
-                              className="h-8 text-[11px] font-bold py-1 px-2 bg-background border-primary/20 focus-visible:ring-primary/20"
-                            />
+                          <div className="p-2 rounded border border-border bg-muted/20 flex flex-col gap-1">
+                            <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Expires</span>
+                            <span className={cn(
+                              "font-medium truncate flex items-center gap-1",
+                              isExpired ? "text-destructive" : "text-foreground"
+                            )}>
+                              <Calendar className="h-3 w-3 text-muted-foreground shrink-0" />
+                              {assessment.available_until ? format(new Date(assessment.available_until), 'MMM d, HH:mm') :
+                               (assessment.expiresAt ? format(new Date(assessment.expiresAt), 'MMM d, HH:mm') : 'No limit')}
+                            </span>
                           </div>
-                          <div className="space-y-1.5">
-                            <Label className="text-[10px] font-black uppercase text-muted-foreground flex items-center gap-1 tracking-widest">
-                              <Calendar className="h-3 w-3" /> End Window
-                            </Label>
-                            <Input 
-                              type="datetime-local" 
-                              value={quickEditData?.availableUntil || ''}
-                              onChange={(e) => setQuickEditData(prev => prev ? { ...prev, availableUntil: e.target.value } : null)}
-                              className="h-8 text-[11px] font-bold py-1 px-2 bg-background border-primary/20 focus-visible:ring-primary/20"
-                            />
-                          </div>
-                       </div>
+                        </div>
 
-                       <div className="flex gap-2 pt-2">
+                        {/* Recruiter info & Edit toggle */}
+                        <div className="flex items-center justify-between pt-1">
+                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0">
+                            <UserIcon className="h-3.5 w-3.5 shrink-0" />
+                            <span className="truncate" title={assessment.creator_name || 'System User'}>
+                              {assessment.creator_name || 'System User'}
+                            </span>
+                          </div>
+                          
                           <Button 
                             variant="ghost" 
                             size="sm" 
-                            className="flex-1 h-9 text-xs font-bold rounded-lg"
-                            onClick={() => setQuickEditId(null)}
-                            disabled={saveLoading}
-                          >
-                            <X className="mr-1.5 h-3 w-3" /> Cancel
-                          </Button>
-                          <Button 
-                            size="sm" 
-                            className="flex-1 h-9 text-xs font-bold rounded-lg shadow-sm"
-                            onClick={async () => {
-                              setSaveLoading(true);
-                              try {
-                                const fromDate = quickEditData?.availableFrom ? new Date(quickEditData.availableFrom).toISOString() : null;
-                                const untilDate = quickEditData?.availableUntil ? new Date(quickEditData.availableUntil).toISOString() : null;
-
-                                const updates = {
-                                  durationMinutes: quickEditData!.duration,
-                                  availableFrom: fromDate,
-                                  availableUntil: untilDate
-                                };
-                                await assessmentsAPI.update(assessment.id, updates);
-                                setAssessments(prev => prev.map(a => 
-                                  a.id === assessment.id ? { 
-                                    ...a, 
-                                    duration_minutes: updates.durationMinutes,
-                                    available_from: updates.availableFrom, 
-                                    available_until: updates.availableUntil
-                                  } : a
-                                ));
-                                toast({ title: 'Assessment updated', description: 'Changes saved successfully.' });
-                                setQuickEditId(null);
-                              } catch (err) {
-                                toast({ title: 'Error', description: 'Failed to update assessment.', variant: 'destructive' });
-                              } finally {
-                                setSaveLoading(false);
-                              }
+                            className="h-7 text-xs text-muted-foreground hover:text-foreground px-2"
+                            onClick={() => {
+                              setQuickEditId(assessment.id);
+                              setQuickEditData({
+                                duration: assessment.duration_minutes,
+                                availableFrom: formatForDateTimeInput(assessment.available_from),
+                                availableUntil: formatForDateTimeInput(assessment.available_until || assessment.expiresAt)
+                              });
                             }}
-                            disabled={saveLoading}
                           >
-                            {saveLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <><Save className="mr-1.5 h-3 w-3" /> Save Changes</>}
+                            <Pencil className="h-3 w-3 mr-1" />
+                            Edit
                           </Button>
-                       </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-4 flex-1 flex flex-col">
-                      <div className="flex items-center gap-3 pb-3 border-b border-border/50">
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground font-bold bg-primary/5 px-2 py-1 rounded-md">
-                          <Clock className="h-3.5 w-3.5 text-primary" />
-                          <span>{assessment.duration_minutes} min limit</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground font-bold bg-primary/5 px-2 py-1 rounded-md">
-                          <ClipboardList className="h-3.5 w-3.5 text-primary" />
-                          <span>{getTotalQuestions(assessment.questions_config)} questions</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground font-bold bg-indigo-500/5 px-2 py-1 rounded-md border border-indigo-500/10">
-                          <Users className="h-3.5 w-3.5 text-indigo-500" />
-                          <span className="text-indigo-600">{assessment.candidate_count || 0} registered</span>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {/* Activation Window */}
-                        <div className="bg-primary/5 p-3 rounded-xl border border-primary/10 flex flex-col justify-between h-[68px]">
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="text-[9px] font-black uppercase text-primary/60 tracking-widest">Activation Window</span>
-                            {(!assessment.available_from || new Date(assessment.available_from) <= new Date()) && 
-                             (!assessment.available_until || new Date(assessment.available_until) >= new Date()) && (
-                              <Badge variant="outline" className="h-3.5 text-[7px] px-1 font-bold uppercase tracking-tighter border-primary/20 text-primary bg-primary/5">Active</Badge>
-                            )}
-                          </div>
-                          <div className="text-xs font-black flex items-center gap-1.5 text-primary truncate">
-                            <Clock className="h-3.5 w-3.5 shrink-0" />
-                            {assessment.available_from ? format(new Date(assessment.available_from), 'MMM d, @ HH:mm') : 'Anytime'}
-                          </div>
                         </div>
 
-                        {/* Expiration Window */}
-                        <div className={cn(
-                          "p-3 rounded-xl border flex flex-col justify-between h-[68px]",
-                          (assessment.available_until && new Date(assessment.available_until) < new Date()) 
-                            ? "bg-destructive/10 border-destructive/20" 
-                            : "bg-destructive/5 border-destructive/10"
-                        )}>
-                          <div className="flex items-center justify-between mb-1">
-                            <span className={cn(
-                              "text-[9px] font-black uppercase tracking-widest",
-                              (assessment.available_until && new Date(assessment.available_until) < new Date()) ? "text-destructive" : "text-destructive/60"
-                            )}>Expiration Window</span>
-                            {assessment.available_until && new Date(assessment.available_until) < new Date() && (
-                              <Badge variant="destructive" className="h-3.5 text-[7px] px-1 font-bold uppercase tracking-tighter">Expired</Badge>
-                            )}
-                          </div>
-                          <div className={cn(
-                            "text-xs font-black flex items-center gap-1.5 truncate",
-                            (assessment.available_until && new Date(assessment.available_until) < new Date()) ? "text-destructive" : "text-destructive"
-                          )}>
-                            <Calendar className="h-3.5 w-3.5 shrink-0" />
-                            {assessment.available_until ? format(new Date(assessment.available_until), 'MMM d, @ HH:mm') : 
-                             (assessment.expiresAt ? format(new Date(assessment.expiresAt), 'MMM d, @ HH:mm') : 'No Limit')}
-                          </div>
+                        {/* Action Buttons */}
+                        <div className="pt-2 flex items-center gap-1.5">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="flex-1 text-xs h-8"
+                            onClick={() => navigate(`/dashboard/assessments/${assessment.id}/results`)}
+                          >
+                            Results
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="flex-1 text-xs h-8"
+                            onClick={() => copyShareLink(assessment.share_token)}
+                          >
+                            <Copy className="h-3 w-3 mr-1" />
+                            Link
+                          </Button>
+                          <Button
+                            size="sm"
+                            className="flex-1 text-xs h-8"
+                            onClick={() => {
+                              setSendLinkAssessment({ id: assessment.id, title: assessment.title });
+                              setShowSendLinkDialog(true);
+                            }}
+                          >
+                            <Mail className="h-3 w-3 mr-1" />
+                            Email
+                          </Button>
                         </div>
                       </div>
-
-                      <div className="flex items-center justify-between pt-1">
-                        <div className="flex items-center gap-2 group">
-                          <div className="w-8 h-8 flex items-center justify-center bg-muted rounded-full group-hover:bg-primary/10 transition-colors">
-                            <UserIcon className="h-4 w-4 text-muted-foreground group-hover:text-primary" />
-                          </div>
-                          <div className="flex flex-col">
-                            <span className="text-[9px] text-muted-foreground font-black uppercase tracking-tighter mb-0.5">Primary Recruiter</span>
-                            <span className="text-sm font-bold leading-tight">{assessment.creator_name || 'System User'}</span>
-                          </div>
-                        </div>
-                        
-                        <Button 
-                          variant="secondary" 
-                          size="sm" 
-                          className="h-8 group px-3 bg-primary/5 hover:bg-primary/10 text-primary border-primary/10 transition-all font-bold"
-                          onClick={() => {
-                            setQuickEditId(assessment.id);
-                            setQuickEditData({
-                              duration: assessment.duration_minutes,
-                            availableFrom: formatForDateTimeInput(assessment.available_from),
-                            availableUntil: formatForDateTimeInput(assessment.available_until || assessment.expiresAt)
-                            });
-                          }}
-                        >
-                          <Pencil className="h-3.5 w-3.5 mr-1.5 group-hover:rotate-12 transition-transform" />
-                          Quick Update
-                        </Button>
-                      </div>
-
-                      <div className="mt-auto pt-4 flex gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="flex-1 font-bold h-9 rounded-lg hover:bg-primary/5"
-                          onClick={() => navigate(`/dashboard/assessments/${assessment.id}/results`)}
-                        >
-                          View Results
-                        </Button>
-                        <Button
-                          size="sm"
-                          className="flex-1 font-bold h-9 rounded-lg shadow-sm"
-                          onClick={() => copyShareLink(assessment.share_token)}
-                        >
-                          Copy Link
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="default"
-                          className="flex-1 font-bold h-9 rounded-lg shadow-sm"
-                          onClick={() => {
-                            setSendLinkAssessment({ id: assessment.id, title: assessment.title });
-                            setShowSendLinkDialog(true);
-                          }}
-                        >
-                          <Mail className="mr-1.5 h-3.5 w-3.5" />
-                          Email
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         )}
       </div>

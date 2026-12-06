@@ -16,6 +16,8 @@ import dashboardRoutes from './routes/dashboard.js';
 import domainRoutes from './routes/domains.js';
 import adminRoutes from './routes/admin.js';
 
+import pool from './config/database.js';
+
 // Import middleware
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 
@@ -31,18 +33,19 @@ app.use(helmet({
 }));
 
 // CORS configuration
+const normalizeOrigin = (url) => url.trim().replace(/\/+$/, '').toLowerCase();
 const allowedOrigins = process.env.CORS_ORIGIN
-    ? process.env.CORS_ORIGIN.split(',').map(origin => origin.trim())
-    : ['https://Xeskillz.xevyte.com', 'http://Xeskillz.xevyte.com'];
+    ? process.env.CORS_ORIGIN.split(',').map(normalizeOrigin).filter(Boolean)
+    : ['http://localhost:8081', 'http://localhost:5173'];
 
 const corsOptions = {
     origin: function (origin, callback) {
-        // Allow requests with no origin (like mobile apps or curl requests)
+        // Allow requests with no origin (like mobile apps, health checks, or curl requests)
         if (!origin) return callback(null, true);
 
-        // Case-insensitive check for allowed origins
+        const normalized = normalizeOrigin(origin);
         const isAllowed = allowedOrigins.some(allowed =>
-            allowed === '*' || allowed.toLowerCase() === origin.toLowerCase()
+            allowed === '*' || allowed === normalized
         );
 
         if (isAllowed) {
@@ -104,9 +107,19 @@ if (process.env.NODE_ENV === 'development') {
     app.use(morgan('combined'));
 }
 
-// Health check endpoint
+// Health check endpoint (fast liveness check for Railway)
 app.get('/health', (req, res) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+// Database readiness check
+app.get('/health/db', async (req, res) => {
+    try {
+        await pool.query('SELECT 1');
+        res.json({ status: 'ok', database: 'connected', timestamp: new Date().toISOString() });
+    } catch (err) {
+        res.status(503).json({ status: 'error', database: 'disconnected', message: err.message });
+    }
 });
 
 // API routes - support both /api prefix and root paths (for different proxy configs)

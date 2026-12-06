@@ -22,42 +22,44 @@ import NotFound from "./pages/NotFound";
 import Admin from "./pages/Admin";
 
 import { PermissionProvider } from "@/auth/PermissionContext";
+import ErrorBoundary from "@/components/ErrorBoundary";
 
 const queryClient = new QueryClient();
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <AuthProvider>
-      <PermissionProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/verify" element={<VerifyEmail />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/dashboard/questions" element={<Questions />} />
-              <Route path="/dashboard/assessments" element={<Assessments />} />
-              <Route path="/dashboard/assessments/new" element={<CreateAssessment />} />
-              <Route path="/dashboard/assessments/:id/results" element={<AssessmentResults />} />
-              <Route path="/dashboard/candidates" element={<Candidates />} />
-              <Route path="/dashboard/domains" element={<Domains />} />
-              <Route path="/dashboard/admin" element={<Admin />} />
-              <Route path="/test/:token" element={<TestLanding />} />
-              <Route path="/test/:token/take" element={<TakeTest />} />
-              <Route path="/test/:token/complete" element={<TestComplete />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </BrowserRouter>
-        </TooltipProvider>
-      </PermissionProvider>
-    </AuthProvider>
-  </QueryClientProvider>
+  <ErrorBoundary>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <PermissionProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/auth" element={<Auth />} />
+                <Route path="/verify" element={<VerifyEmail />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/dashboard/questions" element={<Questions />} />
+                <Route path="/dashboard/assessments" element={<Assessments />} />
+                <Route path="/dashboard/assessments/new" element={<CreateAssessment />} />
+                <Route path="/dashboard/assessments/:id/results" element={<AssessmentResults />} />
+                <Route path="/dashboard/candidates" element={<Candidates />} />
+                <Route path="/dashboard/domains" element={<Domains />} />
+                <Route path="/dashboard/admin" element={<Admin />} />
+                <Route path="/test/:token" element={<TestLanding />} />
+                <Route path="/test/:token/take" element={<TakeTest />} />
+                <Route path="/test/:token/complete" element={<TestComplete />} />
+                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </BrowserRouter>
+          </TooltipProvider>
+        </PermissionProvider>
+      </AuthProvider>
+    </QueryClientProvider>
+  </ErrorBoundary>
 );
 
 export default App;

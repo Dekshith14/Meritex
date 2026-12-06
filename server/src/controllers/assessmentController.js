@@ -97,6 +97,18 @@ export const createAssessment = async (req, res, next) => {
         // Use primary role for tracking
         const primaryRole = roles[0] || 'RECRUITER';
 
+        // Check for duplicate title within tenant
+        const duplicateCheck = await query(
+            `SELECT id FROM assessments WHERE tenant_id = $1 AND LOWER(TRIM(title)) = LOWER(TRIM($2)) LIMIT 1`,
+            [tenantId, title]
+        );
+        if (duplicateCheck.rows.length > 0) {
+            return res.status(400).json({
+                success: false,
+                message: `An assessment with the title "${title}" already exists in your organization. Please choose a different title.`
+            });
+        }
+
         const assessment = await Assessment.createAssessment(
             userId,
             tenantId,

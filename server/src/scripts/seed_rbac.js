@@ -1,6 +1,7 @@
-import { query } from '../config/database.js';
-import { hashPassword } from '../utils/password.js';
+import { pathToFileURL } from 'url';
 import crypto from 'crypto';
+import { query } from '../config/database.js';
+import { hashPassword, validatePassword } from '../utils/password.js';
 
 const PERMISSIONS = [
     { code: 'invite_users', description: 'Can invite new users to the platform' },
@@ -58,123 +59,150 @@ const ROLE_DESCRIPTIONS = {
     'COLLABORATOR': 'Restricted access member with view-only permissions for reports and basic assessment tools.'
 };
 
+/**
+ * Seeds permissions, system roles, and ensures a bootstrap SUPER_ADMIN exists.
+ */
 async function seedRBAC() {
-    try {
-        console.log('🌱 Seeding RBAC permissions and roles...');
+    console.log('🌱 Seeding RBAC permissions and roles...');
 
-        // 1. Seed Permissions
-        for (const perm of PERMISSIONS) {
-            await query(
-                `INSERT INTO permissions (code, description) 
-                 VALUES ($1, $2) 
-                 ON CONFLICT (code) DO UPDATE SET description = $2`,
-                [perm.code, perm.description]
-            );
-        }
-        console.log('✅ Permissions seeded.');
+    // 1. Seed Permissions
+    for (const perm of PERMISSIONS) {
+        await query(
+            `INSERT INTO permissions (code, description)
+             VALUES ($1, $2)
+             ON CONFLICT (code) DO UPDATE SET description = $2`,
+            [perm.code, perm.description]
+        );
+    }
+    console.log('✅ Permissions seeded.');
 
-        // 2. Seed System Roles
-        for (const roleName of Object.keys(ROLE_MAPPINGS)) {
-            const description = ROLE_DESCRIPTIONS[roleName] || '';
+    // 2. Seed System Roles
+    for (const roleName of Object.keys(ROLE_MAPPINGS)) {
+        const description = ROLE_DESCRIPTIONS[roleName] || '';
 
-            // Check if system role exists (NULL tenant_id)
-            const existingRoleResult = await query(
-                'SELECT id FROM roles WHERE name = $1 AND tenant_id IS NULL AND is_system_role = true',
-                [roleName]
-            );
-
-            let roleId;
-            if (existingRoleResult.rows.length === 0) {
-                // Create new
-                const roleResult = await query(
-                    `INSERT INTO roles (name, description, is_system_role, tenant_id) 
-                     VALUES ($1, $2, true, NULL) 
-                     RETURNING id`,
-                    [roleName, description]
-                );
-                roleId = roleResult.rows[0].id;
-                console.log(`+ Created system role: ${roleName}`);
-            } else {
-                // Update existing
-                roleId = existingRoleResult.rows[0].id;
-                await query('UPDATE roles SET description = $1 WHERE id = $2', [description, roleId]);
-                console.log(`~ Updated system role: ${roleName}`);
-            }
-
-            // 3. Map Permissions to Role
-            // Clear existing for a clean state if it's a system role
-            await query('DELETE FROM role_permissions WHERE role_id = $1', [roleId]);
-
-            const permissionCodes = ROLE_MAPPINGS[roleName];
-            for (const code of permissionCodes) {
-                const permResult = await query('SELECT id FROM permissions WHERE code = $1', [code]);
-                if (permResult.rows.length > 0) {
-                    await query(
-                        'INSERT INTO role_permissions (role_id, permission_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
-                        [roleId, permResult.rows[0].id]
-                    );
-                }
-            }
-        }
-        console.log('✅ Roles and mappings seeded.');
-
-        // 4. Bootstrap SUPER_ADMIN (Part 12)
-        const superAdminEmail = 'madhu@xevyte.com';
-        const existingSuperAdmin = await query(
-            `SELECT u.id FROM users u 
-             JOIN user_roles ur ON u.id = ur.user_id 
-             JOIN roles r ON ur.role_id = r.id 
-             WHERE r.name = 'SUPER_ADMIN'`,
-            []
+        const existingRoleResult = await query(
+            'SELECT id FROM roles WHERE name = $1 AND tenant_id IS NULL AND is_system_role = true',
+            [roleName]
         );
 
-        if (existingSuperAdmin.rows.length === 0) {
-            console.warn('⚠️ No SUPER_ADMIN found. Bootstrapping default admin...');
-
-            // Check if user exists but lacks role
-            let user = await query('SELECT id, tenant_id FROM users WHERE email = $1', [superAdminEmail]);
-            let userId;
-            let tenantId;
-
-            if (user.rows.length === 0) {
-                const hashedPassword = await hashPassword('Admin@123');
-                tenantId = crypto.randomUUID();
-                const newUser = await query(
-                    `INSERT INTO users (email, password_hash, full_name, company_name, must_change_password, is_verified, tenant_id) 
-                     VALUES ($1, $2, $3, $4, true, true, $5) 
-                     RETURNING id, tenant_id`,
-                    [superAdminEmail, hashedPassword, 'SuperAdmin', 'XeSkillz', tenantId]
-                );
-                userId = newUser.rows[0].id;
-                tenantId = newUser.rows[0].tenant_id;
-            } else {
-                userId = user.rows[0].id;
-                tenantId = user.rows[0].tenant_id;
-                await query('UPDATE users SET must_change_password = true WHERE id = $1', [userId]);
-            }
-
-            const superAdminRole = await query("SELECT id FROM roles WHERE name = 'SUPER_ADMIN'", []);
-            if (superAdminRole.rows.length > 0) {
-                await query(
-                    `INSERT INTO user_roles (user_id, role_id, tenant_id) 
-                     VALUES ($1, $2, $3) 
-                     ON CONFLICT DO NOTHING`,
-                    [userId, superAdminRole.rows[0].id, tenantId]
-                );
-                console.log(`✅ Bootstrap admin created: ${superAdminEmail} / Admin@123`);
-            }
+        let roleId;
+        if (existingRoleResult.rows.length === 0) {
+            const roleResult = await query(
+                `INSERT INTO roles (name, description, is_system_role, tenant_id)
+                 VALUES ($1, $2, true, NULL)
+                 RETURNING id`,
+                [roleName, description]
+            );
+            roleId = roleResult.rows[0].id;
+            console.log(`+ Created system role: ${roleName}`);
+        } else {
+            roleId = existingRoleResult.rows[0].id;
+            await query('UPDATE roles SET description = $1 WHERE id = $2', [description, roleId]);
+            console.log(`~ Updated system role: ${roleName}`);
         }
 
-        console.log('🚀 RBAC Seeding Complete!');
-    } catch (error) {
-        console.error('❌ RBAC Seeding failed:', error);
-        process.exit(1);
+        // 3. Map Permissions to Role
+        await query('DELETE FROM role_permissions WHERE role_id = $1', [roleId]);
+
+        const permissionCodes = ROLE_MAPPINGS[roleName];
+        for (const code of permissionCodes) {
+            const permResult = await query('SELECT id FROM permissions WHERE code = $1', [code]);
+            if (permResult.rows.length > 0) {
+                await query(
+                    'INSERT INTO role_permissions (role_id, permission_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+                    [roleId, permResult.rows[0].id]
+                );
+            }
+        }
+    }
+    console.log('✅ Roles and mappings seeded.');
+
+    // 4. Bootstrap SUPER_ADMIN if none exists
+    const superAdminEmail = (process.env.SUPER_ADMIN_EMAIL || 'dekshith.m1404@gmail.com').trim().toLowerCase();
+    const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD || 'Admin@123';
+
+    if (!validatePassword(superAdminPassword)) {
+        throw new Error(
+            'SUPER_ADMIN_PASSWORD must be at least 8 characters with uppercase, lowercase, number, and special character.'
+        );
+    }
+
+    const existingSuperAdmin = await query(
+        `SELECT u.id FROM users u
+         JOIN user_roles ur ON u.id = ur.user_id
+         JOIN roles r ON ur.role_id = r.id
+         WHERE r.name = 'SUPER_ADMIN'`,
+        []
+    );
+
+    if (existingSuperAdmin.rows.length === 0) {
+        console.warn('⚠️ No SUPER_ADMIN found. Bootstrapping default SuperAdmin...');
+
+        const user = await query('SELECT id, tenant_id FROM users WHERE LOWER(email) = LOWER($1)', [superAdminEmail]);
+        let userId;
+        let tenantId;
+
+        if (user.rows.length === 0) {
+            const hashedPassword = await hashPassword(superAdminPassword);
+            tenantId = crypto.randomUUID();
+            const newUser = await query(
+                `INSERT INTO users (email, password_hash, full_name, company_name, must_change_password, is_verified, tenant_id)
+                 VALUES ($1, $2, $3, $4, true, true, $5)
+                 RETURNING id, tenant_id`,
+                [superAdminEmail, hashedPassword, 'SuperAdmin', 'Meritex', tenantId]
+            );
+            userId = newUser.rows[0].id;
+            tenantId = newUser.rows[0].tenant_id;
+        } else {
+            userId = user.rows[0].id;
+            tenantId = user.rows[0].tenant_id;
+        }
+
+        const superAdminRole = await query(
+            "SELECT id FROM roles WHERE name = 'SUPER_ADMIN' AND tenant_id IS NULL",
+            []
+        );
+        if (superAdminRole.rows.length > 0) {
+            await query(
+                `INSERT INTO user_roles (user_id, role_id, tenant_id)
+                 VALUES ($1, $2, $3)
+                 ON CONFLICT DO NOTHING`,
+                [userId, superAdminRole.rows[0].id, tenantId]
+            );
+            console.log(`✅ Bootstrap SUPER_ADMIN configured for: ${superAdminEmail} (password change required on first login)`);
+        }
+    }
+
+    console.log('🚀 RBAC Seeding Complete!');
+}
+
+/**
+ * Automatically seeds RBAC only on a fresh database (when system roles or SUPER_ADMIN are absent).
+ */
+async function ensureRBACSeeded() {
+    const rolesCheck = await query(
+        'SELECT COUNT(*)::int AS count FROM roles WHERE is_system_role = true AND tenant_id IS NULL'
+    );
+    const superAdminCheck = await query(
+        `SELECT COUNT(*)::int AS count FROM users u
+         JOIN user_roles ur ON u.id = ur.user_id
+         JOIN roles r ON ur.role_id = r.id
+         WHERE r.name = 'SUPER_ADMIN'`
+    );
+
+    if (rolesCheck.rows[0].count === 0 || superAdminCheck.rows[0].count === 0) {
+        await seedRBAC();
     }
 }
 
-// Run if called directly
-if (import.meta.url === `file://${process.argv[1]}`) {
-    seedRBAC().then(() => process.exit(0));
+// Run if called directly (cross-platform Windows + Linux safe)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    seedRBAC()
+        .then(() => process.exit(0))
+        .catch((error) => {
+            console.error('❌ RBAC Seeding failed:', error);
+            process.exit(1);
+        });
 }
 
-export { seedRBAC };
+export { seedRBAC, ensureRBACSeeded };

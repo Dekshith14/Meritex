@@ -1,103 +1,231 @@
-# 🚀 XeSkillz (AssessHub) - User Guide & Documentation
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="frontend/public/brand/meritex-soft-mint-color-on-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="frontend/public/brand/meritex-soft-mint-dark-on-color.svg" />
+    <img alt="Meritex" src="frontend/public/brand/meritex-soft-mint-dark-on-color.svg" height="44" />
+  </picture>
 
-Welcome to **XeSkillz**, a powerful enterprise-grade assessment platform. This document explains the system's workflow, roles, and functionalities in simple terms for everyone to understand.
+  <h3>Enterprise Talent &amp; Skills Assessment Platform</h3>
+  <p>
+    Structured domain evaluation, zero-plugin browser exam integrity, automated grading, and role-scoped hiring analytics.
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/Frontend-React%2018%20%2B%20Vite%205-101B17?style=flat-square&labelColor=B9F5D0" alt="Frontend React 18 and Vite 5" />
+    <img src="https://img.shields.io/badge/UI-Tailwind%20%2B%20shadcn%2Fui-101B17?style=flat-square&labelColor=B9F5D0" alt="Tailwind and shadcn/ui" />
+    <img src="https://img.shields.io/badge/Backend-Node.js%2020%20%2B%20Express-101B17?style=flat-square&labelColor=B9F5D0" alt="Backend Node.js and Express" />
+    <img src="https://img.shields.io/badge/Database-PostgreSQL%20%2F%20Supabase-101B17?style=flat-square&labelColor=B9F5D0" alt="PostgreSQL and Supabase" />
+  </p>
+
+  <p>
+    <a href="#system-architecture">Architecture</a> •
+    <a href="#assessment-lifecycle">Workflow</a> •
+    <a href="#local-development">Quick Start</a> •
+    <a href="DEPLOYMENT.md">Deployment Guide</a> •
+    <a href="docs/FRD.md">FRD</a>
+  </p>
+</div>
 
 ---
 
-## 🏗️ 1. Multi-Tier User Roles & Permissions
+## Overview
 
-XeSkillz uses a hierarchical permission system. Access to features depends on your assigned role.
+**Meritex** enables hiring teams, managers, and recruiters to build domain-balanced skill assessments, dispatch secure tokenized candidate invitations, enforce browser-level integrity controls, and inspect automated scorecards without desktop plugins.
 
-| Role | 🛡️ Description | 🔑 Key Capabilities |
+| Capability | Details |
+| :--- | :--- |
+| **Question Bank & Domains** | Built-in tracks (`Behavioral`, `Arithmetic`, `Logical`, `Quantitative`), dMAT visual items, custom organization domains, and bulk CSV import. |
+| **Blueprint & Thresholds** | Per-domain Easy / Medium / Hard difficulty splits, 1–180 minute timers, scheduled availability windows, and dual-level (overall + per-domain) passing thresholds. |
+| **Browser Exam Integrity** | Fullscreen enforcement, tab-switch warning caps with optional auto-submit, copy/paste and right-click lock, print-screen guards, and window-resize logging. |
+| **Randomization & Anti-Leak** | Cryptographic per-candidate question & option shuffling (`shuffleUtils`) where answer keys never leave the server during active tests. |
+| **Scorecards & Exports** | Instant pass/fail grading, question-by-question audit trails, and one-click **PDF** (`html2pdf.js`) and **Excel (`.xlsx`)** exports. |
+| **Multi-Tier RBAC** | Tenant-scoped permissions with `SUPER_ADMIN`, `ADMIN`, `MANAGER`, `RECRUITER`, `COLLABORATOR`, custom roles, and manager-to-recruiter hierarchy. |
+
+---
+
+## System Architecture
+
+Meritex runs as a decoupled SPA + REST API with a dual-environment PostgreSQL layer (Local PostgreSQL in development, Supabase Session Pooler in production):
+
+```mermaid
+flowchart LR
+    User["Recruiter / Admin / Candidate"] -->|HTTPS| CDN["Vercel Static Edge (React + Vite SPA)"]
+    CDN -->|"/api/* REST + JWT"| API["Render Web Service (Node 20 + Express)"]
+
+    subgraph Backend["Backend Services (server/)"]
+        API --> Auth["RBAC & JWT Auth Middleware"]
+        API --> Routes["Express Route Controllers"]
+        Sweeper["60s Expiry Sweeper (setInterval)"] --> Routes
+        Routes --> Mailer["Nodemailer (SMTP Port 587)"]
+    end
+
+    Mailer -->|Invites / Verification / Resets| Inbox["Candidate & Team Email"]
+
+    Routes --> Pool["pg Connection Pool (database.js)"]
+    Pool -->|"Local Dev (DB_HOST)"| LocalPG[("Local PostgreSQL")]
+    Pool -->|"Production (DATABASE_URL + SSL)"| SupaPG[("Supabase PostgreSQL Session Pooler")]
+```
+
+---
+
+## Assessment Lifecycle
+
+End-to-end flow from test configuration through randomized delivery and server-side grading:
+
+```mermaid
+sequenceDiagram
+    actor R as Recruiter
+    participant UI as Meritex Dashboard
+    participant API as Express API
+    participant DB as PostgreSQL
+    actor C as Candidate
+
+    R->>UI: Configure domains, difficulty mix, thresholds & integrity rules
+    UI->>API: POST /api/assessments
+    API->>DB: Save assessment & security_config
+    R->>UI: Invite candidate email(s)
+    UI->>API: POST /api/candidates/invite
+    API->>DB: Create candidate + unique share_token
+    API-->>C: Email link (/test/:token)
+
+    C->>API: Start attempt (/api/test/:token/start)
+    API->>DB: Create test_attempt + crypto-shuffled question/option order
+    API-->>C: Return sanitized questions (no correct_answer)
+
+    loop During Timed Session
+        C->>API: Save answers & integrity events (tab switches / resize / fullscreen)
+    end
+
+    alt Candidate submits or timer / violation limit triggers
+        C->>API: POST /api/test/:token/submit (or 60s sweeper closes expired attempt)
+        API->>DB: Resolve shuffled indices, compute domain scores & pass/fail
+        API-->>R: Instant scorecard + PDF / XLSX export
+    end
+```
+
+---
+
+## Role-Based Access Control
+
+| Role | Scope | Core Responsibilities |
 | :--- | :--- | :--- |
-| **Super Admin** | Platform Owner | Full visibility across all organizations, manage system settings. |
-| **Admin** | Organization Lead | Onboard new staff, create custom roles, and manage team hierarchy. |
-| **Manager** | Team Leader | Oversee Recruiters, track team performance, and view consolidated reports. |
-| **Recruiter** | Content Creator | Manage the Question Bank, build assessments, and invite candidates. |
-| **Collaborator** | Contributor | Limited access to specific assessments and report viewing. |
+| `SUPER_ADMIN` | Global | Full platform visibility, system settings, and multi-tenant management |
+| `ADMIN` | Tenant | User onboarding, custom role builder, manager-recruiter hierarchy, full tenant access |
+| `MANAGER` | Team | Oversee assigned recruiters, review cohort reports, create assessments |
+| `RECRUITER` | Creator | Manage question banks, configure assessments, invite candidates, view reports |
+| `COLLABORATOR` | Restricted | View-only report access and limited assessment collaboration |
 
 ---
 
-## 📂 2. Question Bank & Domains
+## Repository Structure
 
-### 🧠 Domains (Categories)
-Questions are organized into **Domains**. Standard domains include:
-*   **Behavioral**: Soft skills and personality traits.
-*   **Arithmetic**: Basic mathematical operations.
-*   **Logical Reasoning**: Patterns and deductive logic.
-*   **Quantitative Aptitude**: Complex data analysis and math.
-*   *Note: Admins can create **Custom Domains** specifically for your organization.*
-
-### 📝 Question Structure
-Each question contains:
-1.  **Question Text**: The actual problem to solve.
-2.  **Options**: 4 multiple-choice answers.
-3.  **Correct Answer**: The index (1-4) of the right option.
-4.  **Difficulty**: Categorized as **Easy**, **Medium**, or **Hard**.
-
-### 📤 Bulk Upload (For Non-IT Users)
-You can upload hundreds of questions at once using a **CSV file**.
-**Standard CSV Format:**
-`question_text, option1, option2, option3, option4, correct_answer, domain, difficulty`
-
----
-
-## 📝 3. Assessment Workflow
-
-### Step 1: Create Assessment
-Build a test by choosing:
-*   **Duration**: How many minutes the test lasts.
-*   **Question Mix**: Select how many Easy/Medium/Hard questions you want from each Domain.
-*   **Security Settings**: Enable/Disable Tab-locking or Fullscreen enforcement.
-
-### Step 2: Invite Candidates
-*   Add candidate emails manually or via bulk list.
-*   The system sends a **secure, unique link** to each candidate via email.
-
-### Step 3: Candidate Experience
-*   Candidates click the link, verify their identity, and start the test.
-*   The system monitors for cheating (tab switching).
-*   Test auto-submits when time expires.
-
-### Step 4: Review Results
-*   Instantly view the candidate's score.
-*   See performance broken down by **Domain** (e.g., "Strong in Logic, weak in Arithmetic").
+```text
+Asseshub/
+├── frontend/                   # React 18 + TypeScript + Tailwind + shadcn/ui (Vercel)
+│   ├── public/brand/           # Official Meritex SVG brand marks & app icons
+│   ├── src/
+│   │   ├── auth/               # Permission context & RBAC guards
+│   │   ├── components/         # Landing studio, dashboard layout, question visualizers, shadcn/ui
+│   │   ├── hooks/              # Auth, theme (light/dark), toast, responsive hooks
+│   │   ├── lib/                # Axios API client (VITE_API_URL) & utilities
+│   │   └── pages/              # Public landing, auth, dashboard, test runner, results
+│   └── vercel.json             # SPA fallback rewrites & immutable asset caching
+├── server/                     # Node.js ESM + Express + pg backend (Render)
+│   ├── migrations/             # 23 ordered SQL migrations (001 through 022)
+│   ├── src/
+│   │   ├── config/             # Dual-mode pg Pool (database.js) & security constants
+│   │   ├── controllers/        # Auth, assessments, questions, candidates, test, results, admin
+│   │   ├── models/             # PostgreSQL query models
+│   │   ├── rbac/               # JWT verification, permission middleware & service
+│   │   ├── routes/             # REST endpoints (/api/* + /health + /health/db)
+│   │   ├── scripts/            # Auto-migrator, RBAC seeder, SuperAdmin CLI, expired-attempt sweeper
+│   │   └── utils/              # Nodemailer templates, password hashing, crypto shuffle & tests
+│   └── server.js               # Startup sequence: migrate -> ensureRBACSeeded -> HTTP + 60s sweeper
+├── docs/                       # Product requirements (FRD.md) & gap prioritization
+├── render.yaml                 # Render Blueprint for free-tier API deployment
+├── DEPLOYMENT.md               # Step-by-step Supabase + Render + Vercel deployment guide
+└── package.json                # Root monorepo convenience scripts
+```
 
 ---
 
-## ⚙️ 4. Administration & Hierarchy
+## Local Development
 
-### 👥 User Onboarding
-Admins can onboard new team members (Managers/Recruiters) by entering their email. The system automatically:
-1.  Generates a secure password.
-2.  Emails the login credentials to the user.
-3.  Forces a password change on their first login for security.
+### Prerequisites
+- **Node.js 20+** and **npm**
+- **PostgreSQL 14+** running locally
 
-### 🔗 Team Hierarchy
-Admins can **Assign Recruiters to Managers**. 
-*   This allows a Manager to see every assessment created by their assigned Recruiters.
-*   Managers can track the progress of all candidates under their team.
+### 1. Install Dependencies
+```bash
+npm run install:all
+```
 
-### 🛡️ Role Builder
-Don't like the standard roles? Admins can create **Custom Roles** (e.g., "Guest Interviewer") and pick exactly which buttons and pages they are allowed to see.
+### 2. Configure Environment Variables
+Create `server/.env` from [server/.env.example](server/.env.example) and `frontend/.env` from [frontend/.env.example](frontend/.env.example):
+
+```env
+# server/.env (Local PostgreSQL)
+PORT=5000
+NODE_ENV=development
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=aptitude_ace
+DB_USER=postgres
+DB_PASSWORD=your_local_postgres_password
+DB_SSL=false
+DB_POOL_MAX=15
+JWT_SECRET=your_local_dev_secret
+FRONTEND_URL=http://localhost:8081
+CORS_ORIGIN=http://localhost:8081,http://localhost:5173
+```
+
+```env
+# frontend/.env
+VITE_API_URL=http://localhost:5000/api/
+```
+
+### 3. Run Database & Development Servers
+Ensure your local PostgreSQL database (`aptitude_ace`) exists, then start both apps from the repo root:
+
+```bash
+npm run dev
+```
+
+- **Frontend:** `http://localhost:8081`
+- **Backend API:** `http://localhost:5000` (health checks at `/health` and `/health/db`)
+- On startup, `server/server.js` automatically applies pending SQL migrations (`server/migrations/`) and initializes RBAC roles if the database is empty.
+
+### Bootstrap SuperAdmin (Fresh Database)
+When `ensureRBACSeeded()` (or `npm --prefix server run seed`) initializes a brand-new database:
+- **Default Email:** `dekshith.m1404@gmail.com` *(override with `SUPER_ADMIN_EMAIL`)*
+- **Default Password:** `Admin@123` *(override with `SUPER_ADMIN_PASSWORD`; password change is required on first login)*
+- To promote any existing registered user to `SUPER_ADMIN`:
+  ```bash
+  cd server
+  node src/scripts/assign_superadmin.js user@yourdomain.com
+  ```
 
 ---
 
-## 📧 5. Automated System Emails
-The platform handles communication automatically:
-*   **Welcome Emails**: Sent when a new team member is added.
-*   **Test Invites**: Sent to candidates with their unique link.
-*   **Password Resets**: Standard secure flow for forgotten passwords.
+## Available Scripts
+
+| Scope | Command | Purpose |
+| :--- | :--- | :--- |
+| **Root** | `npm run dev` | Run Express backend (`--watch`) and Vite frontend concurrently |
+| **Frontend** | `npm --prefix frontend run build` | Production build (`dist/`) |
+| **Frontend** | `npm --prefix frontend run test` | Run Vitest unit & branding tests |
+| **Frontend** | `npm --prefix frontend run lint` | Run ESLint across frontend source |
+| **Server** | `npm --prefix server run migrate` | Manually apply pending SQL migrations |
+| **Server** | `npm --prefix server run seed` | Seed permissions, system roles, and bootstrap SuperAdmin |
+| **Server** | `npm --prefix server run test` | Run Jest tests (`shuffleUtils.test.js`) |
 
 ---
 
-## ❓ FAQ for Non-IT Users
+## Deployment
 
-**Q: Can I change a test after I've sent the link?**
-A: You can update the title or duration, but for security, you cannot change the question mix once a candidate has started a test.
+Meritex is pre-configured for a **$0 free-tier production stack**:
+- **Database:** Supabase PostgreSQL (IPv4 Session Pooler on port `5432`)
+- **Backend:** Render Free Web Service via [render.yaml](render.yaml)
+- **Frontend:** Vercel via [frontend/vercel.json](frontend/vercel.json)
 
-**Q: How do I know if a candidate cheated?**
-A: In the Results page, if "Security Monitoring" was on, the system will flag the number of times a candidate tried to leave the test window to search for answers.
-
-**Q: Can I add my own company logo?**
-A: Yes, branding is managed in the Organization Settings (XeSkillz branding is the default).
+See **[DEPLOYMENT.md](DEPLOYMENT.md)** for full environment variable lists, Supabase Session Pooler setup, and local-to-cloud `pg_dump` / `pg_restore` migration commands.

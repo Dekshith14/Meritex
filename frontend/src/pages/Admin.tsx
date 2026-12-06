@@ -372,7 +372,6 @@ export default function Admin() {
                         <Button
                             onClick={handleAssignRecruiter}
                             disabled={!selectedRecruiterId || assignLoading}
-                            className="btn-gradient"
                         >
                             {assignLoading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
                             Assign Recruiter
@@ -461,8 +460,8 @@ export default function Admin() {
 
                             {/* Create User Form */}
                             <div className="lg:col-span-7">
-                                <Card className="border-border/50 shadow-xl overflow-hidden bg-card/50 backdrop-blur-sm">
-                                    <div className="h-1.5 w-full bg-primary" />
+                                <Card className="border-border shadow-sm overflow-hidden bg-card">
+                                    <div className="h-1 w-full bg-brand-primary" />
                                     <CardHeader className="pb-6">
                                         <CardTitle className="text-xl flex items-center gap-2 tracking-tight">
                                             <UserPlus className="h-5 w-5 text-primary" />
@@ -575,7 +574,7 @@ export default function Admin() {
                                                     </>
                                                 )}
                                             </div>
-                                            <Button className="w-full h-12 text-base font-bold btn-gradient rounded-xl shadow-lg shadow-primary/20" disabled={loading}>
+                                            <Button className="w-full h-11 text-sm font-semibold rounded-lg" disabled={loading}>
                                                 {loading ? (
                                                     <Loader2 className="h-5 w-5 animate-spin mr-2" />
                                                 ) : (
@@ -625,10 +624,10 @@ export default function Admin() {
                                                             <TableCell>
                                                                 <Badge variant="outline" className={cn(
                                                                     'px-3 py-1 text-[10px] font-bold uppercase',
-                                                                    u.role_name === 'SUPER_ADMIN' ? 'text-destructive border-destructive/20 bg-destructive/5' :
-                                                                        u.role_name === 'ADMIN' ? 'text-orange-600 border-orange-300 bg-orange-50 dark:bg-orange-950/20' :
-                                                                            u.role_name === 'MANAGER' ? 'text-primary border-primary/20 bg-primary/5' :
-                                                                                'text-success border-success/20 bg-success/5'
+                                                                    u.role_name === 'SUPER_ADMIN' ? 'text-destructive border-destructive/25 bg-destructive/10' :
+                                                                        u.role_name === 'ADMIN' ? 'text-warning border-warning/30 bg-warning/10' :
+                                                                            u.role_name === 'MANAGER' ? 'text-primary border-primary/25 bg-primary/10' :
+                                                                                'text-success border-success/25 bg-success/10'
                                                                 )}>
                                                                     {u.role_name}
                                                                 </Badge>
@@ -797,7 +796,7 @@ export default function Admin() {
                                         </div>
                                         <Button
                                             onClick={() => setActiveTab('onboarding')}
-                                            className="bg-primary hover:bg-primary/90 text-white font-bold px-8 h-11 rounded-xl shadow-lg shadow-primary/20 gap-2"
+                                            className="font-semibold px-6 h-10 rounded-lg gap-2"
                                         >
                                             <Plus className="h-4 w-4" />
                                             Go to User Onboarding
@@ -818,7 +817,7 @@ export default function Admin() {
                                 </h2>
                                 <p className="text-muted-foreground text-sm font-medium">Define granular access levels for your organization</p>
                             </div>
-                            <Button className="btn-gradient shadow-lg shadow-primary/20 rounded-xl px-6" onClick={() => {
+                            <Button className="rounded-lg px-5" onClick={() => {
                                 setEditingRole(null);
                                 setRoleFormData({ name: '', description: '', permissionCodes: [] });
                                 setIsRoleModalOpen(true);
@@ -854,7 +853,7 @@ export default function Admin() {
                                                 {(role.permission_codes?.length || 0) > 5 && (
                                                     <Badge
                                                         variant="outline"
-                                                        className="text-[10px] px-2 py-0.5 bg-primary/10 border-primary/30 text-primary font-black cursor-pointer hover:bg-primary hover:text-white transition-all shadow-sm"
+                                                        className="text-[10px] px-2 py-0.5 bg-primary/10 border-primary/30 text-primary font-bold cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
                                                         onClick={() => setViewingPermsRole(role)}
                                                     >
                                                         +{(role.permission_codes?.length || 0) - 5} more
@@ -991,7 +990,7 @@ export default function Admin() {
                     <DialogFooter className="p-6 bg-muted/20 border-t border-border/50 gap-4">
                         <Button variant="ghost" onClick={() => setIsRoleModalOpen(false)} disabled={roleLoading} className="font-bold">Cancel</Button>
                         <Button
-                            className="btn-gradient px-8 h-12 rounded-xl font-bold shadow-lg shadow-primary/20"
+                            className="px-6 h-10 rounded-lg font-semibold"
                             disabled={!roleFormData.name || roleFormData.permissionCodes.length === 0 || roleLoading}
                             onClick={handleSaveRole}
                         >
@@ -1035,8 +1034,8 @@ export default function Admin() {
             </Dialog>
             {/* ── Edit User Modal ── */}
             <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
-                <DialogContent className="max-w-2xl bg-card border-border/50 shadow-2xl overflow-hidden p-0">
-                    <div className="h-1.5 w-full bg-primary" />
+                <DialogContent className="max-w-2xl bg-card border-border shadow-lg overflow-hidden p-0">
+                    <div className="h-1 w-full bg-brand-primary" />
                     <DialogHeader className="px-6 pt-6 pb-4">
                         <div className="flex items-center gap-3">
                             <div className="p-2.5 bg-primary/10 rounded-xl">
@@ -1136,7 +1135,7 @@ export default function Admin() {
                             <Button type="button" variant="ghost" onClick={() => setIsEditModalOpen(false)} disabled={loading} className="font-bold h-11 px-6">
                                 Cancel
                             </Button>
-                            <Button type="submit" className="btn-gradient font-bold h-11 px-8 rounded-xl shadow-lg shadow-primary/20" disabled={loading}>
+                            <Button type="submit" className="font-semibold h-10 px-6 rounded-lg" disabled={loading}>
                                 {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ShieldCheck className="h-4 w-4 mr-2" />}
                                 Save Changes
                             </Button>

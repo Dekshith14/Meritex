@@ -204,8 +204,13 @@ export default function CreateAssessment() {
       setShareLink(`${window.location.origin}/test/${assessmentToken}`);
       setCreated(true);
       toast({ title: 'Assessment created!', description: 'Your assessment is ready to share' });
-    } catch (error) {
-      toast({ title: 'Error', description: 'Failed to create assessment', variant: 'destructive' });
+    } catch (error: any) {
+      const serverMessage = error?.response?.data?.message || error?.message || 'Failed to create assessment';
+      toast({ 
+        title: 'Error', 
+        description: serverMessage, 
+        variant: 'destructive' 
+      });
     } finally {
       setLoading(false);
     }

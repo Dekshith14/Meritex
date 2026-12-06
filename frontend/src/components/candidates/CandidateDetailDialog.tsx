@@ -241,58 +241,47 @@ export default function CandidateDetailDialog({ candidate, open, onOpenChange }:
           <div ref={reportRef} className="space-y-6 py-2">
             {/* Candidate Info */}
           {/* Header Info - Table for PDF stability */}
-          <div className="bg-muted/40 p-6 rounded-2xl border border-border/50">
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <div className="bg-surface-secondary p-6 rounded-2xl border border-border">
+            <table className="w-full border-collapse">
               <tbody>
                 <tr>
-                  <td style={{ width: '60%', verticalAlign: 'top', paddingBottom: '8px' }}>
-                    <h3 style={{ fontSize: '20px', fontWeight: '900', color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>{candidate.name}</h3>
-                    <p style={{ fontSize: '14px', color: '#64748b', fontWeight: '600', margin: '2px 0 0 0' }}>{candidate.email}</p>
+                  <td className="w-[60%] align-top pb-2">
+                    <h3 className="text-xl font-bold text-foreground m-0 tracking-tight">{candidate.name}</h3>
+                    <p className="text-sm text-muted-foreground font-medium mt-0.5 mb-0">{candidate.email}</p>
                   </td>
-                  <td style={{ width: '40%', verticalAlign: 'top', textAlign: 'right', paddingBottom: '8px' }}>
-                    <p style={{ fontSize: '10px', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748b', marginBottom: '4px' }}>Test Status</p>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <td className="w-[40%] align-top text-right pb-2">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">Test Status</p>
+                    <div className="flex justify-end">
                       {candidate.status === 'completed' ? (
                         candidate.result?.submissionMode === 'auto' ? (
-                          <div style={{ backgroundColor: 'rgba(245, 158, 11, 0.1)', color: '#b45309', border: '1px solid rgba(245, 158, 11, 0.2)', padding: '3px 10px', borderRadius: '6px', fontSize: '10px', fontWeight: '700', display: 'flex', alignItems: 'center' }}>
+                          <span className="bg-warning/15 text-warning border border-warning/30 px-2.5 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center">
                             Auto Submitted
-                          </div>
+                          </span>
                         ) : (
-                          <div style={{ 
-                            backgroundColor: '#10b981', 
-                            color: 'white', 
-                            padding: '4px 16px', 
-                            borderRadius: '9999px', 
-                            fontSize: '10px', 
-                            fontWeight: '900', 
-                            textTransform: 'uppercase',
-                            minWidth: '100px',
-                            textAlign: 'center',
-                            display: 'inline-block'
-                          }}>
+                          <span className="bg-success text-success-foreground px-4 py-1 rounded-full text-[10px] font-bold uppercase min-w-[100px] text-center inline-block">
                             Completed
-                          </div>
+                          </span>
                         )
                       ) : (
-                        <div style={{ border: '1px solid #e2e8f0', padding: '3px 10px', borderRadius: '6px', fontSize: '10px', fontWeight: '700', color: '#64748b' }}>
+                        <span className="border border-border bg-card px-2.5 py-0.5 rounded-md text-[10px] font-semibold text-muted-foreground capitalize">
                           {candidate.status.replace('_', ' ')}
-                        </div>
+                        </span>
                       )}
                     </div>
                   </td>
                 </tr>
               </tbody>
             </table>
-            <div style={{ borderTop: '1px solid rgba(0,0,0,0.05)', marginTop: '12px', paddingTop: '8px' }}>
-               <span style={{ fontSize: '9px', fontWeight: '900', color: '#3b82f6', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                 Assessment: {candidate.assessment_title}
-               </span>
+            <div className="border-t border-border mt-3 pt-2">
+              <span className="text-[10px] font-bold text-primary uppercase tracking-wider">
+                Assessment: {candidate.assessment_title}
+              </span>
             </div>
           </div>
 
           {/* Timeline & Overall */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Card className="border-none bg-accent/5">
+            <Card className="border-border bg-surface-secondary">
               <CardContent className="p-4 space-y-2">
                 <p className="text-xs text-muted-foreground uppercase font-bold">Timeline</p>
                 <div className="space-y-1">
@@ -307,7 +296,7 @@ export default function CandidateDetailDialog({ candidate, open, onOpenChange }:
                     </div>
                   )}
                   {duration && (
-                    <div className="flex justify-between text-xs pt-1 border-t border-accent/20">
+                    <div className="flex justify-between text-xs pt-1 border-t border-border">
                       <span className="text-muted-foreground font-medium">Total Duration:</span>
                       <span className="font-bold text-primary">{duration}</span>
                     </div>

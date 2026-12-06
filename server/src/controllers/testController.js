@@ -220,7 +220,52 @@ export const getTestByToken = async (req, res, next) => {
         }
 
         // ── Step 4: Fetch raw questions (with correct_answer — server only) ─
-        const rawQuestions = await Assessment.getAssessmentQuestions(candidateAssessment.id);
+        let rawQuestions = await Assessment.getAssessmentQuestions(candidateAssessment.id);
+        
+        // Dynamic Fallback: If assessment_questions table has 0 rows for this assessment,
+        // automatically populate questions based on questions_config from the question bank.
+        if (rawQuestions.length === 0 && candidateAssessment.questions_config) {
+            try {
+                const config = candidateAssessment.questions_config;
+                const pickedQuestionIds = [];
+                
+                for (const [domainKey, domainVal] of Object.entries(config)) {
+                    if (typeof domainVal === 'object' && domainVal !== null) {
+                        for (const [diff, count] of Object.entries(domainVal)) {
+                            const reqCount = parseInt(count);
+                            if (reqCount > 0) {
+                                const qRes = await query(
+                                    `SELECT id FROM questions 
+                                     WHERE (domain_id::text = $1 OR domain::text = $1 OR domain_id IN (SELECT id FROM domains WHERE slug = $1))
+                                     AND LOWER(TRIM(difficulty)) = LOWER(TRIM($2))
+                                     AND is_deleted = false
+                                     ORDER BY RANDOM() LIMIT $3`,
+                                    [domainKey, diff, reqCount]
+                                );
+                                qRes.rows.forEach(r => pickedQuestionIds.push(r.id));
+                            }
+                        }
+                    } else if (typeof domainVal === 'number' && domainVal > 0) {
+                        const qRes = await query(
+                            `SELECT id FROM questions 
+                             WHERE (domain_id::text = $1 OR domain::text = $1 OR domain_id IN (SELECT id FROM domains WHERE slug = $1))
+                             AND is_deleted = false
+                             ORDER BY RANDOM() LIMIT $2`,
+                            [domainKey, domainVal]
+                        );
+                        qRes.rows.forEach(r => pickedQuestionIds.push(r.id));
+                    }
+                }
+
+                if (pickedQuestionIds.length > 0) {
+                    await Assessment.assignQuestionsToAssessment(candidateAssessment.id, pickedQuestionIds);
+                    rawQuestions = await Assessment.getAssessmentQuestions(candidateAssessment.id);
+                }
+            } catch (fallbackErr) {
+                console.error('Error auto-populating questions from config:', fallbackErr);
+            }
+        }
+
         if (rawQuestions.length === 0) {
             return res.status(404).json({ success: false, message: 'No questions found for this assessment' });
         }

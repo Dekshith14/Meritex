@@ -275,13 +275,13 @@ export default function Candidates() {
     switch (candidate.status) {
       case 'completed':
         if (candidate.result?.submissionMode === 'auto') {
-          return <Badge className="bg-amber-500 hover:bg-amber-600 text-white border-transparent text-[10px] font-bold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center shadow-sm">Auto-Submitted</Badge>;
+          return <Badge className="bg-warning/15 hover:bg-warning/20 text-warning border border-warning/30 text-[10px] font-semibold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center">Auto-Submitted</Badge>;
         }
-        return <Badge className="bg-emerald-500 hover:bg-emerald-600 text-white border-transparent text-[10px] font-bold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center shadow-sm">Completed</Badge>;
+        return <Badge className="bg-success/15 hover:bg-success/20 text-success border border-success/30 text-[10px] font-semibold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center">Completed</Badge>;
       case 'in_progress':
-        return <Badge className="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-300 text-[10px] font-bold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center shadow-sm">In Progress</Badge>;
+        return <Badge className="bg-brand-primary/35 hover:bg-brand-primary/45 dark:bg-brand-primary/15 text-foreground dark:text-brand-primary border border-brand-dark/15 dark:border-brand-primary/30 text-[10px] font-semibold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center">In Progress</Badge>;
       default:
-        return <Badge className="bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-300 text-[10px] font-bold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center shadow-sm">Not Started</Badge>;
+        return <Badge className="bg-muted hover:bg-muted/80 text-muted-foreground border border-border text-[10px] font-semibold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center">Not Started</Badge>;
     }
   };
 

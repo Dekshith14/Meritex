@@ -470,19 +470,19 @@ export default function AssessmentResults() {
                                                (new Date().getTime() - new Date(candidate.startedAt).getTime()) > (assessmentDuration * 60 * 1000);
 
                               if ((candidate.status === 'completed' && candidate.submissionMode === 'auto') || isTimedOut) {
-                                return <Badge className="bg-amber-500 hover:bg-amber-600 text-white border-transparent capitalize text-[10px] font-bold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center shadow-sm">Auto-Submitted</Badge>;
+                                return <Badge className="bg-warning/15 hover:bg-warning/20 text-warning border border-warning/30 capitalize text-[10px] font-semibold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center">Auto-Submitted</Badge>;
                               }
 
                               if (candidate.status === 'completed') {
-                                return <Badge className="bg-emerald-500 hover:bg-emerald-600 text-white border-transparent capitalize text-[10px] font-bold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center shadow-sm">Completed</Badge>;
+                                return <Badge className="bg-success/15 hover:bg-success/20 text-success border border-success/30 capitalize text-[10px] font-semibold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center">Completed</Badge>;
                               }
 
                               if (candidate.status === 'in_progress') {
-                                return <Badge className="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-300 capitalize text-[10px] font-bold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center shadow-sm">In Progress</Badge>;
+                                return <Badge className="bg-brand-primary/35 hover:bg-brand-primary/45 dark:bg-brand-primary/15 text-foreground dark:text-brand-primary border border-brand-dark/15 dark:border-brand-primary/30 capitalize text-[10px] font-semibold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center">In Progress</Badge>;
                               }
 
                               return (
-                                <Badge className="bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-300 capitalize text-[10px] font-bold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center shadow-sm">
+                                <Badge className="bg-muted hover:bg-muted/80 text-muted-foreground border border-border capitalize text-[10px] font-semibold py-0 h-5 px-2.5 whitespace-nowrap w-fit flex items-center justify-center">
                                   Not Started
                                 </Badge>
                               );
@@ -531,7 +531,7 @@ export default function AssessmentResults() {
                           <TableCell>
                             <span className={cn(
                               "text-xs font-bold",
-                              (candidate.unansweredQuestions || 0) > 0 ? "text-amber-600" : "text-muted-foreground"
+                              (candidate.unansweredQuestions || 0) > 0 ? "text-warning" : "text-muted-foreground"
                             )}>
                               {candidate.unansweredQuestions !== null ? candidate.unansweredQuestions : '—'}
                             </span>
@@ -539,7 +539,7 @@ export default function AssessmentResults() {
                           <TableCell>
                             {candidate.passed !== null ? (
                               candidate.passed ? (
-                                <Badge className="bg-success text-white text-[10px] font-bold h-5 px-2">PASSED</Badge>
+                                <Badge className="status-passed text-[10px] font-bold h-5 px-2">PASSED</Badge>
                               ) : (
                                 <Badge variant="destructive" className="text-[10px] font-bold h-5 px-2 uppercase">Failed</Badge>
                               )
@@ -606,38 +606,31 @@ export default function AssessmentResults() {
           {selectedCandidate && (
             <div className="space-y-8 py-4" ref={reportRef}>
               {/* Header Info - Using Table for PDF stability */}
-              <div className="bg-muted/40 p-6 rounded-2xl border border-border/50">
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <div className="bg-surface-secondary p-6 rounded-2xl border border-border">
+                <table className="w-full border-collapse">
                   <tbody>
                     <tr>
-                      <td style={{ width: '40%', verticalAlign: 'top', paddingBottom: '4px' }}>
-                        <p style={{ fontSize: '10px', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748b', marginBottom: '4px' }}>Email Address</p>
-                        <p style={{ fontSize: '15px', fontWeight: '700', color: '#0f172a' }}>{selectedCandidate.email}</p>
+                      <td className="w-[40%] align-top pb-1">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">Email Address</p>
+                        <p className="text-[15px] font-semibold text-foreground">{selectedCandidate.email}</p>
                       </td>
-                      <td style={{ width: '30%', verticalAlign: 'top', textAlign: 'center', paddingBottom: '4px' }}>
-                        <p style={{ fontSize: '10px', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748b', marginBottom: '4px' }}>Method</p>
-                        <div style={{ display: 'inline-block', border: '1px solid #e2e8f0', padding: '2px 10px', borderRadius: '6px', fontSize: '10px', fontWeight: '700', color: '#475569', backgroundColor: 'white', textTransform: 'capitalize' }}>
+                      <td className="w-[30%] align-top text-center pb-1">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">Method</p>
+                        <div className="inline-block border border-border px-2.5 py-0.5 rounded-md text-[10px] font-semibold text-foreground bg-card capitalize">
                           {selectedCandidate.submissionMode || 'Manual'} Submission
                         </div>
                       </td>
-                      <td style={{ width: '30%', verticalAlign: 'top', textAlign: 'right', paddingBottom: '4px' }}>
-                        <p style={{ fontSize: '10px', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748b', marginBottom: '4px' }}>Status</p>
-                        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                          <div style={{ 
-                            backgroundColor: selectedCandidate.passed ? '#10b981' : '#ef4444',
-                            color: 'white',
-                            padding: '4px 16px',
-                            borderRadius: '9999px',
-                            fontSize: '10px',
-                            fontWeight: '900',
-                            textTransform: 'uppercase',
-                            minWidth: '80px',
-                            textAlign: 'center',
-                            display: 'inline-block',
-                            lineHeight: '1.2'
-                          }}>
+                      <td className="w-[30%] align-top text-right pb-1">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">Status</p>
+                        <div className="flex justify-end">
+                          <span className={cn(
+                            "px-4 py-1 rounded-full text-[10px] font-bold uppercase min-w-[80px] text-center inline-block",
+                            selectedCandidate.passed
+                              ? "bg-success text-success-foreground"
+                              : "bg-destructive text-destructive-foreground"
+                          )}>
                             {selectedCandidate.passed ? 'PASSED' : 'FAILED'}
-                          </div>
+                          </span>
                         </div>
                       </td>
                     </tr>
@@ -649,28 +642,28 @@ export default function AssessmentResults() {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <Card className="bg-primary/5 border-primary/20 shadow-none">
                   <CardContent className="pt-6 text-center p-4">
-                    <p className="text-[10px] font-black uppercase text-primary/60 mb-1">Score</p>
-                    <p className="text-3xl font-black text-primary">{selectedCandidate.overallScore !== null ? `${selectedCandidate.overallScore}%` : 'N/A'}</p>
+                    <p className="text-[10px] font-bold uppercase text-muted-foreground mb-1">Score</p>
+                    <p className="text-3xl font-bold text-primary">{selectedCandidate.overallScore !== null ? `${selectedCandidate.overallScore}%` : 'N/A'}</p>
                   </CardContent>
                 </Card>
                 <Card className="bg-success/5 border-success/20 shadow-none">
                   <CardContent className="pt-6 text-center p-4">
-                    <p className="text-[10px] font-black uppercase text-success/60 mb-1">Correct</p>
-                    <p className="text-3xl font-black text-success">{selectedCandidate.correctAnswers !== null ? selectedCandidate.correctAnswers : '—'}</p>
+                    <p className="text-[10px] font-bold uppercase text-success/80 mb-1">Correct</p>
+                    <p className="text-3xl font-bold text-success">{selectedCandidate.correctAnswers !== null ? selectedCandidate.correctAnswers : '—'}</p>
                   </CardContent>
                 </Card>
                 <Card className={cn(
                   "shadow-none",
-                  (selectedCandidate.unansweredQuestions || 0) > 0 ? "bg-amber-50 border-amber-200" : "bg-muted border-border/50"
+                  (selectedCandidate.unansweredQuestions || 0) > 0 ? "bg-warning/10 border-warning/25" : "bg-muted border-border/50"
                 )}>
                   <CardContent className="pt-6 text-center p-4">
                     <p className={cn(
-                      "text-[10px] font-black uppercase mb-1",
-                      (selectedCandidate.unansweredQuestions || 0) > 0 ? "text-amber-600" : "text-muted-foreground"
+                      "text-[10px] font-bold uppercase mb-1",
+                      (selectedCandidate.unansweredQuestions || 0) > 0 ? "text-warning" : "text-muted-foreground"
                     )}>Unanswered</p>
                     <p className={cn(
-                      "text-3xl font-black",
-                      (selectedCandidate.unansweredQuestions || 0) > 0 ? "text-amber-600" : ""
+                      "text-3xl font-bold",
+                      (selectedCandidate.unansweredQuestions || 0) > 0 ? "text-warning" : ""
                     )}>{selectedCandidate.unansweredQuestions || 0}</p>
                   </CardContent>
                 </Card>
@@ -772,7 +765,7 @@ export default function AssessmentResults() {
                         item.selectedAnswer === item.correctAnswer 
                           ? "border-l-success bg-success/5" 
                           : item.selectedAnswer === null 
-                            ? "border-l-amber-500 bg-amber-50/30" 
+                            ? "border-l-warning bg-warning/5" 
                             : "border-l-destructive bg-destructive/5"
                       )}>
                         <CardHeader className="pb-2">
@@ -785,19 +778,19 @@ export default function AssessmentResults() {
                                 {getDomainName(item.domain)}
                               </span>
                               {item.selectedAnswer === null && (
-                                <div style={{ fontSize: '9px', fontWeight: '900', color: '#b45309', backgroundColor: '#fef3c7', border: '1px solid #fde68a', padding: '2px 8px', borderRadius: '4px', textTransform: 'uppercase' }}>
+                                <span className="text-[9px] font-bold text-warning bg-warning/15 border border-warning/30 px-2 py-0.5 rounded uppercase">
                                   NOT ANSWERED
-                                </div>
+                                </span>
                               )}
                               {item.selectedAnswer === item.correctAnswer && (
-                                <div style={{ fontSize: '9px', fontWeight: '900', color: 'white', backgroundColor: '#10b981', padding: '2px 8px', borderRadius: '4px', textTransform: 'uppercase' }}>
+                                <span className="text-[9px] font-bold text-success-foreground bg-success px-2 py-0.5 rounded uppercase">
                                   CORRECT
-                                </div>
+                                </span>
                               )}
                               {item.selectedAnswer !== null && item.selectedAnswer !== item.correctAnswer && (
-                                <div style={{ fontSize: '9px', fontWeight: '900', color: 'white', backgroundColor: '#ef4444', padding: '2px 8px', borderRadius: '4px', textTransform: 'uppercase' }}>
+                                <span className="text-[9px] font-bold text-destructive-foreground bg-destructive px-2 py-0.5 rounded uppercase">
                                   INCORRECT
-                                </div>
+                                </span>
                               )}
                             </div>
                             <Badge variant="outline" className="text-[10px] capitalize">
@@ -825,7 +818,7 @@ export default function AssessmentResults() {
                                 <div className="flex items-center gap-3">
                                   <span className={cn(
                                     "w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0",
-                                    optIdx === item.correctAnswer ? "bg-success text-white" : "bg-muted"
+                                    optIdx === item.correctAnswer ? "bg-success text-success-foreground" : "bg-muted"
                                   )}>
                                     {String.fromCharCode(65 + optIdx)}
                                   </span>
@@ -850,7 +843,7 @@ export default function AssessmentResults() {
                             ))}
                           </div>
                           {item.selectedAnswer === null && (
-                            <div className="p-2 bg-amber-50 border border-amber-100 rounded text-[11px] text-amber-700 font-medium flex items-center gap-2">
+                            <div className="p-2 bg-warning/10 border border-warning/25 rounded text-[11px] text-warning font-medium flex items-center gap-2">
                               <AlertCircle className="h-3.5 w-3.5" />
                               Candidate did not provide an answer for this question.
                             </div>

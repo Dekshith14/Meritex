@@ -9,6 +9,8 @@ import { testAPI, candidatesAPI } from '@/lib/api';
 import { Clock, FileQuestion, Loader2, AlertCircle, UserPlus, Info, CheckCircle2 } from 'lucide-react';
 import { z } from 'zod';
 import { cn } from '@/lib/utils';
+import { BrandLogo } from '@/components/BrandLogo';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 interface Assessment {
   id: string;
@@ -152,12 +154,16 @@ export default function TestLanding() {
     const isCompleted = error === 'completed';
 
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background px-4">
-        <Card className="max-w-md w-full">
+      <div className="min-h-screen flex flex-col justify-between bg-background text-foreground px-4 py-6">
+        <div className="w-full max-w-4xl mx-auto flex items-center justify-between">
+          <BrandLogo variant="auto" size="sm" />
+          <ThemeToggle />
+        </div>
+        <Card className="max-w-md w-full mx-auto my-auto border-border bg-card shadow-sm">
           <CardContent className="pt-8 text-center">
             <div className={cn(
               "w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4",
-              isNotStarted ? "bg-amber-100 text-amber-600" : 
+              isNotStarted ? "bg-warning/15 text-warning" : 
               isCompleted ? "bg-success/10 text-success" :
               "bg-destructive/10 text-destructive"
             )}>
@@ -193,19 +199,25 @@ export default function TestLanding() {
             )}
           </CardContent>
         </Card>
+        <div className="text-center text-xs text-muted-foreground">Powered by Meritex</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-accent/20 flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-lg">
+    <div className="min-h-screen bg-background text-foreground flex flex-col justify-between px-4 py-6">
+      <div className="w-full max-w-4xl mx-auto flex items-center justify-between">
+        <BrandLogo variant="auto" size="sm" />
+        <ThemeToggle />
+      </div>
+
+      <div className="w-full max-w-lg mx-auto my-auto py-8">
         {/* Header */}
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-white rounded-xl flex items-center justify-center mx-auto mb-4 shadow-lg border border-slate-100">
-            <img src="/logo.png" alt="Xevyte" className="w-10 h-10 object-contain" />
-          </div>
-          <h1 className="text-2xl font-bold">{assessment?.title}</h1>
+        <div className="text-center mb-7">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-primary text-brand-dark mb-3">
+            Candidate Assessment
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{assessment?.title}</h1>
         </div>
 
         {view === 'details' ? (
@@ -368,6 +380,11 @@ export default function TestLanding() {
             </CardContent>
           </Card>
         )}
+      </div>
+
+      <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground pt-4">
+        <span>Powered by</span>
+        <BrandLogo variant="auto" size="xs" />
       </div>
     </div>
   );

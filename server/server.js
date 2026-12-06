@@ -1,6 +1,7 @@
 import app from './src/app.js';
 import pool from './src/config/database.js';
 import { runMigration } from './src/scripts/migrate.js';
+import { ensureRBACSeeded } from './src/scripts/seed_rbac.js';
 import { AUTH_CONFIG } from './src/config/security.js';
 
 // Increase UV_THREADPOOL_SIZE to handle more concurrent DB operations
@@ -14,6 +15,9 @@ async function startServer() {
         // This will create all necessary tables (users, questions, assessments, candidates, responses, results, etc.)
         // if they don't already exist.
         await runMigration();
+
+        // 2. Ensure RBAC permissions, system roles, and bootstrap SUPER_ADMIN exist on a fresh database
+        await ensureRBACSeeded();
  
         // 2. Test database connection
         const res = await pool.query('SELECT NOW()');
@@ -23,9 +27,13 @@ async function startServer() {
         // 3. Start server
         const server = app.listen(PORT, () => {
             console.log(`🚀 Server running on port ${PORT}`);
-            console.log(`🔑 JWT Secret: Auto-generated for this session`);
+            console.log(
+                process.env.JWT_SECRET
+                    ? '🔑 JWT Secret: Configured via JWT_SECRET'
+                    : '⚠️ JWT Secret: Auto-generated ephemeral key (set JWT_SECRET in production)'
+            );
             console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
-            console.log(`🌐 CORS enabled for: ${process.env.CORS_ORIGIN || 'https://Xeskillz.xevyte.com'}`);
+            console.log(`🌐 CORS enabled for: ${process.env.CORS_ORIGIN || 'http://localhost:8081,http://localhost:5173'}`);
         });
 
         // Optimization for high concurrency / load testing

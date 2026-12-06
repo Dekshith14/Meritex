@@ -1,0 +1,22 @@
+{
+  "name": "Meritex",
+  "short_name": "Meritex",
+  "description": "Meritex — Talent & Skills Assessment Platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101B17",
+  "theme_color": "#B9F5D0",
+  "icons": [
+    {
+      "src": "/brand/meritex-app-icon-mint.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/brand/meritex-symbol-on-mint.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
