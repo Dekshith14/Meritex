@@ -60,11 +60,11 @@ export const findAssessmentsRoleAware = async (userId, tenantId, roles, managerI
         queryText = `${baseQuery} WHERE a.tenant_id = $1 ORDER BY a.created_at DESC`;
         params = [tenantId];
     } else if (roles.includes('MANAGER')) {
-        queryText = `${baseQuery} WHERE a.tenant_id = $1 AND a.created_by_manager_id = $2 ORDER BY a.created_at DESC`;
-        params = [tenantId, managerId || userId];
+        queryText = `${baseQuery} WHERE a.tenant_id = $1 AND (a.created_by_manager_id = $2 OR a.created_by = $3) ORDER BY a.created_at DESC`;
+        params = [tenantId, managerId || userId, userId];
     } else if (roles.includes('RECRUITER')) {
-        queryText = `${baseQuery} WHERE a.tenant_id = $1 AND a.created_by_manager_id = $2 ORDER BY a.created_at DESC`;
-        params = [tenantId, managerId];
+        queryText = `${baseQuery} WHERE a.tenant_id = $1 AND (a.created_by = $2 OR a.created_by_manager_id = $3) ORDER BY a.created_at DESC`;
+        params = [tenantId, userId, managerId || userId];
     } else {
         queryText = `${baseQuery} WHERE a.tenant_id = $1 AND a.created_by = $2 ORDER BY a.created_at DESC`;
         params = [tenantId, userId];

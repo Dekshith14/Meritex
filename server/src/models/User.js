@@ -19,9 +19,10 @@ export const findUserByEmail = async (email) => {
 };
 
 export const findUserByIdentifier = async (identifier) => {
+    const clean = typeof identifier === 'string' ? identifier.trim() : identifier;
     const result = await query(
-        'SELECT * FROM users WHERE email = $1 OR employee_id = $1',
-        [identifier]
+        'SELECT * FROM users WHERE LOWER(email) = LOWER($1) OR employee_id = $1',
+        [clean]
     );
     return result.rows[0];
 };

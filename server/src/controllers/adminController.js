@@ -26,12 +26,18 @@ export const createUser = async (req, res, next) => {
         // Target tenant safety
         const targetTenantId = tenantId || actor.tenantId;
 
-        // 3. Check if user already exists
-        const existingUser = await query('SELECT id FROM users WHERE email = $1 OR employee_id = $2', [email, employeeId]);
-        let userId;
+        // 3. Check if user already exists (normalize email)
+        const normalizedEmail = email.trim().toLowerCase();
+        const existingByEmail = await query('SELECT id FROM users WHERE LOWER(email) = $1', [normalizedEmail]);
+        const existingByEmpId = await query('SELECT id, LOWER(email) AS email FROM users WHERE employee_id = $1', [employeeId]);
 
-        if (existingUser.rows.length > 0) {
-            userId = existingUser.rows[0].id;
+        if (existingByEmpId.rows.length > 0 && existingByEmpId.rows[0].email !== normalizedEmail) {
+            return res.status(409).json({ success: false, message: 'Employee ID is already assigned to another user' });
+        }
+
+        let userId;
+        if (existingByEmail.rows.length > 0) {
+            userId = existingByEmail.rows[0].id;
             // Check if user already has a role in this tenant
             const existingRole = await query('SELECT role_id FROM user_roles WHERE user_id = $1 AND tenant_id = $2', [userId, targetTenantId]);
             if (existingRole.rows.length > 0) {
@@ -51,15 +57,20 @@ export const createUser = async (req, res, next) => {
         const hashedPassword = await hashPassword(plainPassword);
         const requirePasswordChange = typeof mustChangePassword === 'boolean' ? mustChangePassword : true;
 
-        // 5. Create user if not exists
+        // 5. Create user if not exists, or update password if re-provisioning across tenants
         if (!userId) {
             const newUser = await query(
                 `INSERT INTO users (email, password_hash, full_name, must_change_password, is_verified, tenant_id, employee_id, manager_id, domain_id) 
                  VALUES ($1, $2, $3, $4, true, $5, $6, $7, $8) 
                  RETURNING id`,
-                [email, hashedPassword, fullName, requirePasswordChange, targetTenantId, employeeId, managerId || null, domainId || null]
+                [normalizedEmail, hashedPassword, fullName, requirePasswordChange, targetTenantId, employeeId, managerId || null, domainId || null]
             );
             userId = newUser.rows[0].id;
+        } else {
+            await query(
+                `UPDATE users SET password_hash = $1, must_change_password = $2, is_verified = true WHERE id = $3`,
+                [hashedPassword, requirePasswordChange, userId]
+            );
         }
 
         // 6. Assign role
