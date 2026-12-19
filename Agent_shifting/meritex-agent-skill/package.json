@@ -1,0 +1,24 @@
+{
+  "name": "meritex-agent-skill",
+  "version": "1.0.0",
+  "description": "Agensi-compatible AI Recruitment Assistant skill for the Meritex assessment platform.",
+  "type": "module",
+  "main": "scripts/meritex-client.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests",
+    "validate:skill": "node -e \"import('node:fs').then(fs=>{const s=fs.readFileSync('SKILL.md','utf8'); if(!s.startsWith('---')) process.exit(1); console.log('SKILL.md frontmatter OK');})\""
+  },
+  "keywords": [
+    "agensi",
+    "ai-agent-skill",
+    "meritex",
+    "recruitment",
+    "assessments",
+    "hr-tech"
+  ],
+  "author": "Meritex",
+  "license": "MIT"
+}

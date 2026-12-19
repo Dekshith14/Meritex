@@ -217,7 +217,7 @@ export const resultsAPI = {
 
 // Admin API
 export const adminAPI = {
-    createUser: (data: { email: string; fullName: string; roleName: string; employeeId: string; tenantId?: string }) =>
+    createUser: (data: { email: string; fullName: string; roleName: string; employeeId: string; tenantId?: string; managerId?: string; domainId?: string; password?: string; mustChangePassword?: boolean }) =>
         api.post('/admin/users', data),
 
     listUsers: (tenantId?: string) =>

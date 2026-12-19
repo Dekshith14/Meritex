@@ -49,6 +49,10 @@ import {
     CheckSquare,
     Square,
     Pencil,
+    Eye,
+    EyeOff,
+    Copy,
+    Check,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -80,8 +84,18 @@ export default function Admin() {
         email: '',
         roleName: 'RECRUITER',
         managerId: '',
-        domainId: ''
+        domainId: '',
+        password: '',
+        mustChangePassword: true
     });
+    const [showPassword, setShowPassword] = useState(false);
+    const [createdCredentials, setCreatedCredentials] = useState<{
+        email: string;
+        password: string;
+        emailSent: boolean;
+        emailError?: string | null;
+    } | null>(null);
+    const [copiedCreds, setCopiedCreds] = useState(false);
 
     // Role management state
     const [roles, setRoles] = useState<any[]>([]);
@@ -211,10 +225,43 @@ export default function Admin() {
     const handleCreateUser = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
+        setCreatedCredentials(null);
+        setCopiedCreds(false);
         try {
-            await adminAPI.createUser(formData);
-            toast({ title: 'User Onboarded', description: `Login credentials sent to ${formData.email}` });
-            setFormData({ fullName: '', employeeId: '', email: '', roleName: 'RECRUITER', managerId: '', domainId: '' });
+            const payload = {
+                ...formData,
+                password: formData.password.trim() ? formData.password : undefined,
+            };
+            const response: any = await adminAPI.createUser(payload);
+            const result = response?.data || {};
+            const emailSent = Boolean(result.emailSent);
+
+            if (result.temporaryPassword) {
+                setCreatedCredentials({
+                    email: result.email || formData.email,
+                    password: result.temporaryPassword,
+                    emailSent,
+                    emailError: result.emailError || null,
+                });
+            }
+
+            toast({
+                title: emailSent ? 'User Onboarded' : 'User Created (Email Not Sent)',
+                description: emailSent
+                    ? `Login credentials sent to ${formData.email}`
+                    : `Account created for ${formData.email}, but SMTP failed. Copy the credentials below.`,
+                variant: emailSent ? 'default' : 'destructive',
+            });
+            setFormData({
+                fullName: '',
+                employeeId: '',
+                email: '',
+                roleName: 'RECRUITER',
+                managerId: '',
+                domainId: '',
+                password: '',
+                mustChangePassword: true
+            });
             fetchData();
         } catch (error: any) {
             toast({ title: 'Error', description: error.response?.data?.message || 'Failed to create user', variant: 'destructive' });
@@ -504,6 +551,35 @@ export default function Admin() {
                                                     />
                                                 </div>
                                                 <div className="space-y-2 md:col-span-2">
+                                                    <Label className="text-xs font-bold uppercase text-muted-foreground ml-1">
+                                                        Password <span className="font-normal lowercase text-muted-foreground/80">(optional — leave blank to auto-generate)</span>
+                                                    </Label>
+                                                    <div className="relative">
+                                                        <Input
+                                                            type={showPassword ? 'text' : 'password'}
+                                                            placeholder="Min 8 chars, upper, lower, number, special char"
+                                                            value={formData.password}
+                                                            className="h-11 pr-10 bg-muted/20 border-border/50 focus:bg-background"
+                                                            onChange={e => setFormData({ ...formData, password: e.target.value })}
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setShowPassword(v => !v)}
+                                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                                                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                                        >
+                                                            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                                        </button>
+                                                    </div>
+                                                    <label className="flex items-center gap-2 pt-1 text-xs text-muted-foreground cursor-pointer select-none">
+                                                        <Checkbox
+                                                            checked={formData.mustChangePassword}
+                                                            onCheckedChange={(checked) => setFormData({ ...formData, mustChangePassword: Boolean(checked) })}
+                                                        />
+                                                        Require user to change password on first login
+                                                    </label>
+                                                </div>
+                                                <div className="space-y-2 md:col-span-2">
                                                     <Label className="text-xs font-bold uppercase text-muted-foreground ml-1">System Role</Label>
                                                     <Select value={formData.roleName} onValueChange={v => {
                                                         if (v === 'CREATE_NEW') {
@@ -584,6 +660,47 @@ export default function Admin() {
                                                     </span>
                                                 )}
                                             </Button>
+
+                                            {createdCredentials && (
+                                                <div className={cn(
+                                                    "p-4 rounded-lg border text-sm space-y-2",
+                                                    createdCredentials.emailSent
+                                                        ? "bg-emerald-500/10 border-emerald-500/30"
+                                                        : "bg-amber-500/10 border-amber-500/30"
+                                                )}>
+                                                    <div className="flex items-center justify-between gap-2">
+                                                        <span className="font-semibold">
+                                                            {createdCredentials.emailSent
+                                                                ? 'Credentials Created & Emailed'
+                                                                : 'User Created — Share Credentials Manually (SMTP Failed)'}
+                                                        </span>
+                                                        <Button
+                                                            type="button"
+                                                            size="sm"
+                                                            variant="outline"
+                                                            className="h-7 text-xs"
+                                                            onClick={() => {
+                                                                navigator.clipboard.writeText(
+                                                                    `Email: ${createdCredentials.email}\nPassword: ${createdCredentials.password}`
+                                                                );
+                                                                setCopiedCreds(true);
+                                                            }}
+                                                        >
+                                                            {copiedCreds ? <Check className="h-3.5 w-3.5 mr-1" /> : <Copy className="h-3.5 w-3.5 mr-1" />}
+                                                            {copiedCreds ? 'Copied' : 'Copy'}
+                                                        </Button>
+                                                    </div>
+                                                    <div className="font-mono text-xs bg-background/80 p-2.5 rounded border border-border/50 space-y-1">
+                                                        <div><span className="text-muted-foreground">Email:</span> {createdCredentials.email}</div>
+                                                        <div><span className="text-muted-foreground">Password:</span> {createdCredentials.password}</div>
+                                                    </div>
+                                                    {!createdCredentials.emailSent && createdCredentials.emailError && (
+                                                        <p className="text-xs text-muted-foreground">
+                                                            SMTP reason: {createdCredentials.emailError}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            )}
                                         </form>
                                     </CardContent>
                                 </Card>

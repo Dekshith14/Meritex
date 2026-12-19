@@ -119,3 +119,6 @@ dist/
 # Temporary files
 tmp
 temp
+
+# Local-only deployment notes
+*.local.md

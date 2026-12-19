@@ -1,6 +1,35 @@
 import * as Result from '../models/Result.js';
 import * as Assessment from '../models/Assessment.js';
+import * as Candidate from '../models/Candidate.js';
 import { processAllExpiredTests } from './testController.js';
+
+/**
+ * Verifies that the authenticated user has tenant & role-hierarchy access to a candidate's assessment.
+ * @returns {Promise<{ authorized: true } | { authorized: false, status: number, message: string }>}
+ */
+async function verifyCandidateResultAccess(auth, candidateId) {
+    const candidate = await Candidate.findCandidateById(candidateId);
+    if (!candidate) {
+        return { authorized: false, status: 404, message: 'Candidate not found' };
+    }
+
+    const { userId, tenantId, roles, managerId } = auth;
+    const isSuperAdmin = roles.includes('SUPER_ADMIN');
+    const assessment = await Assessment.findAssessmentById(candidate.assessment_id, isSuperAdmin ? null : tenantId);
+    if (!assessment) {
+        return { authorized: false, status: 403, message: 'Access denied: Candidate does not belong to your organization' };
+    }
+
+    if (!isSuperAdmin && !roles.includes('ADMIN')) {
+        const visibleAssessments = await Assessment.findAssessmentsRoleAware(userId, tenantId, roles, managerId);
+        const canAccess = visibleAssessments.some(a => a.id === candidate.assessment_id);
+        if (!canAccess) {
+            return { authorized: false, status: 403, message: 'Access denied: Candidate assessment is outside your hierarchy scope' };
+        }
+    }
+
+    return { authorized: true };
+}
 
 export const getResults = async (req, res, next) => {
     try {
@@ -51,6 +80,14 @@ export const getResults = async (req, res, next) => {
 export const getResultByCandidate = async (req, res, next) => {
     try {
         const { candidateId } = req.params;
+        const access = await verifyCandidateResultAccess(req.auth, candidateId);
+        if (!access.authorized) {
+            return res.status(access.status).json({
+                success: false,
+                message: access.message
+            });
+        }
+
         const result = await Result.findResultByCandidateId(candidateId);
 
         if (!result) {
@@ -117,10 +154,15 @@ export const getResultsByAssessment = async (req, res, next) => {
 export const getDetailedResult = async (req, res, next) => {
     try {
         const { candidateId } = req.params;
+        const access = await verifyCandidateResultAccess(req.auth, candidateId);
+        if (!access.authorized) {
+            return res.status(access.status).json({
+                success: false,
+                message: access.message
+            });
+        }
+
         const responses = await Result.findDetailedResponsesByCandidateId(candidateId);
-        // #region agent log
-        fetch('http://127.0.0.1:7732/ingest/16e67531-3ed4-47fa-ab85-13d213e24c55',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'c8d619'},body:JSON.stringify({sessionId:'c8d619',runId:'pre-fix',hypothesisId:'H5',location:'resultController.js:getDetailedResult',message:'Detailed responses fetched',data:{candidateId,totalRows:responses.length,unansweredRows:responses.filter(r=>r.selected_answer===null||r.selected_answer===undefined).length,answeredRows:responses.filter(r=>r.selected_answer!==null&&r.selected_answer!==undefined).length},timestamp:Date.now()})}).catch(()=>{});
-        // #endregion
 
         res.json({
             success: true,

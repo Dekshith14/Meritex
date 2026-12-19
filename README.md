@@ -18,11 +18,29 @@
   </p>
 
   <p>
+    <a href="#product-demo">Demo</a> •
     <a href="#system-architecture">Architecture</a> •
     <a href="#assessment-lifecycle">Workflow</a> •
     <a href="#local-development">Quick Start</a> •
     <a href="DEPLOYMENT.md">Deployment Guide</a> •
     <a href="docs/FRD.md">FRD</a>
+  </p>
+</div>
+
+---
+
+## Product Demo
+
+<div align="center">
+  <a href="docs/assets/meritex-product-demo.mp4" title="Watch full 1080p MP4 product video with audio">
+    <img src="docs/assets/meritex-product-demo.gif" alt="Meritex Product Walkthrough — Workspace Overview, dMAT Question Bank, Browser Exam Integrity, Scorecards, and RBAC" width="100%" />
+  </a>
+  <p>
+    <sub>
+      25s product walkthrough (with soundtrack &amp; UI audio in MP4) ·
+      <a href="docs/assets/meritex-product-demo.mp4">Download / Watch 1080p MP4 (with audio)</a> •
+      <a href="https://meritex.vercel.app">Live App</a>
+    </sub>
   </p>
 </div>
 
@@ -141,7 +159,8 @@ Asseshub/
 │   │   ├── scripts/            # Auto-migrator, RBAC seeder, SuperAdmin CLI, expired-attempt sweeper
 │   │   └── utils/              # Nodemailer templates, password hashing, crypto shuffle & tests
 │   └── server.js               # Startup sequence: migrate -> ensureRBACSeeded -> HTTP + 60s sweeper
-├── docs/                       # Product requirements (FRD.md) & gap prioritization
+├── docs/                       # Product requirements (FRD.md), gap prioritization & demo assets
+│   └── assets/                 # Product demo video (1080p MP4) & README preview GIF
 ├── render.yaml                 # Render Blueprint for free-tier API deployment
 ├── DEPLOYMENT.md               # Step-by-step Supabase + Render + Vercel deployment guide
 └── package.json                # Root monorepo convenience scripts

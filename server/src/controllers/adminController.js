@@ -1,12 +1,12 @@
 import { query } from '../config/database.js';
-import { hashPassword } from '../utils/password.js';
+import { hashPassword, validatePassword } from '../utils/password.js';
 import crypto from 'crypto';
 import { isValidEmail } from '../utils/validators.js';
 import { sendCredentialsEmail } from '../utils/emailService.js';
 
 export const createUser = async (req, res, next) => {
     try {
-        const { email, fullName, roleName, tenantId, employeeId, managerId, domainId } = req.body;
+        const { email, fullName, roleName, tenantId, employeeId, managerId, domainId, password, mustChangePassword } = req.body;
         const actor = req.auth;
 
         // 1. Validate input
@@ -39,17 +39,25 @@ export const createUser = async (req, res, next) => {
             }
         }
 
-        // 4. Generate secure random password
-        const temporaryPassword = crypto.randomBytes(8).toString('hex');
-        const hashedPassword = await hashPassword(temporaryPassword);
+        // 4. Use admin-provided password (if valid) or generate a secure random temporary password
+        const hasCustomPassword = typeof password === 'string' && password.trim().length > 0;
+        if (hasCustomPassword && !validatePassword(password)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Password must be at least 8 characters with at least 1 uppercase, 1 lowercase, 1 number, and 1 special character'
+            });
+        }
+        const plainPassword = hasCustomPassword ? password : crypto.randomBytes(8).toString('hex');
+        const hashedPassword = await hashPassword(plainPassword);
+        const requirePasswordChange = typeof mustChangePassword === 'boolean' ? mustChangePassword : true;
 
         // 5. Create user if not exists
         if (!userId) {
             const newUser = await query(
                 `INSERT INTO users (email, password_hash, full_name, must_change_password, is_verified, tenant_id, employee_id, manager_id, domain_id) 
-                 VALUES ($1, $2, $3, true, true, $4, $5, $6, $7) 
+                 VALUES ($1, $2, $3, $4, true, $5, $6, $7, $8) 
                  RETURNING id`,
-                [email, hashedPassword, fullName, targetTenantId, employeeId, managerId || null, domainId || null]
+                [email, hashedPassword, fullName, requirePasswordChange, targetTenantId, employeeId, managerId || null, domainId || null]
             );
             userId = newUser.rows[0].id;
         }
@@ -74,21 +82,31 @@ export const createUser = async (req, res, next) => {
         );
 
         // 8. Send credentials email
-        // Implement sendCredentialsEmail in emailService or mock it here
+        let emailSent = false;
+        let emailError = null;
         try {
-            await sendCredentialsEmail(email, temporaryPassword);
-        } catch (emailError) {
-            console.error('Failed to send credentials email:', emailError);
-            // We still return success but ideally we should inform that email failed
+            if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+                emailError = 'SMTP is not configured on the server.';
+            } else {
+                await sendCredentialsEmail(email, plainPassword);
+                emailSent = true;
+            }
+        } catch (err) {
+            console.error('Failed to send credentials email:', err);
+            emailError = err?.message || 'SMTP delivery failed';
         }
 
         res.status(201).json({
             success: true,
-            message: 'User created successfully',
+            message: emailSent
+                ? 'User created and invitation email sent'
+                : 'User created, but invitation email could not be sent',
             data: {
                 userId,
                 email,
-                temporaryPassword // Included for dev purposes if email fails, but should be removed in prod
+                temporaryPassword: plainPassword,
+                emailSent,
+                emailError
             }
         });
     } catch (error) {

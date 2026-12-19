@@ -3,12 +3,18 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+const smtpPort = Number(process.env.SMTP_PORT) || 587;
+const smtpFrom = process.env.SMTP_FROM || process.env.SMTP_USER;
+
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,
-  port: 587,
-  secure: false,
-  requireTLS: true,
+  port: smtpPort,
+  secure: smtpPort === 465,
+  requireTLS: smtpPort !== 465,
   auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+  connectionTimeout: 10000,
+  greetingTimeout: 10000,
+  socketTimeout: 15000,
   tls: { rejectUnauthorized: false }
 });
 
@@ -36,7 +42,7 @@ export const sendVerificationEmail = async (email, token) => {
     const verificationLink = `${process.env.FRONTEND_URL}/verify?token=${token}`;
 
     const mailOptions = {
-        from: `"Meritex" <${process.env.SMTP_USER}>`,
+        from: `"Meritex" <${smtpFrom}>`,
         to: email,
         subject: 'Verify your email - Meritex',
         html: wrapMeritexEmail(
@@ -61,7 +67,7 @@ export const sendPasswordResetEmail = async (email, token) => {
     const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${token}`;
 
     const mailOptions = {
-        from: `"Meritex" <${process.env.SMTP_USER}>`,
+        from: `"Meritex" <${smtpFrom}>`,
         to: email,
         subject: 'Reset your password - Meritex',
         html: wrapMeritexEmail(
@@ -86,7 +92,7 @@ export const sendCredentialsEmail = async (email, temporaryPassword) => {
     const loginLink = `${process.env.FRONTEND_URL}/auth`;
 
     const mailOptions = {
-        from: `"Meritex" <${process.env.SMTP_USER}>`,
+        from: `"Meritex" <${smtpFrom}>`,
         to: email,
         subject: 'Your Meritex Account Credentials',
         html: wrapMeritexEmail(
@@ -114,7 +120,7 @@ export const sendAssessmentLinkEmail = async (email, assessmentTitle, shareToken
     const assessmentLink = `${process.env.FRONTEND_URL}/test/${shareToken}`;
 
     const mailOptions = {
-        from: `"Meritex" <${process.env.SMTP_USER}>`,
+        from: `"Meritex" <${smtpFrom}>`,
         to: email,
         subject: `Assessment Invite: ${assessmentTitle} - Meritex`,
         html: wrapMeritexEmail(
